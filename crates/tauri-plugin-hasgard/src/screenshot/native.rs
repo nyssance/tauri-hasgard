@@ -38,6 +38,7 @@ const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Returns [`ScreenshotError::CaptureFailed`] when the webview handle cannot
 /// be reached, `WebKit` reports an error or no image, the image cannot be
 /// encoded as PNG, or the completion handler never fires.
+#[cfg(feature = "wry")]
 pub(crate) fn capture_wkwebview_png<R: tauri::Runtime>(
     window: &tauri::WebviewWindow<R>,
 ) -> Result<WebviewSnapshot, ScreenshotError>
@@ -107,6 +108,7 @@ where
 }
 
 /// Encode the `NSImage` `WebKit` handed back as PNG bytes, or surface its error.
+#[cfg(feature = "wry")]
 fn encode_png(image: *mut objc2_app_kit::NSImage, error: *mut objc2_foundation::NSError) -> Result<Vec<u8>, String> {
     use objc2_app_kit::{NSBitmapImageFileType, NSBitmapImageRep};
     use objc2_foundation::NSDictionary;

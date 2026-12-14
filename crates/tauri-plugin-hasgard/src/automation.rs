@@ -118,6 +118,7 @@ impl Default for Options {
 }
 
 /// Initialize Wry automation and its local protocol in debug or release mode.
+#[cfg(feature = "wry")]
 #[must_use]
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R>
 where
@@ -127,6 +128,7 @@ where
 }
 
 /// Initialize Wry with a host-selected transport policy.
+#[cfg(feature = "wry")]
 #[must_use]
 pub fn init_with_options<R: tauri::Runtime>(options: Options) -> tauri::plugin::TauriPlugin<R>
 where

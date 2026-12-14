@@ -58,7 +58,7 @@ fn reply(slot: &Reply, outcome: Result<String, String>) {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(all(feature = "wry", target_os = "macos"))]
 mod platform {
     use std::sync::{Arc, Mutex, mpsc};
     use std::time::Duration;
@@ -244,7 +244,7 @@ return snapshotData;";
     }
 }
 
-#[cfg(windows)]
+#[cfg(all(feature = "wry", windows))]
 mod platform {
     use std::sync::{Arc, Mutex, mpsc};
 
@@ -338,6 +338,7 @@ mod platform {
     }
 }
 
+#[cfg(feature = "wry")]
 pub(crate) use platform::capture;
 
 /// JSON-RPC `heap.snapshot`: `{ output_path }` (absolute, parent must exist) →

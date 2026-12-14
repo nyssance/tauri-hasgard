@@ -1,10 +1,1 @@
-{
-  "local": {
-    "identifier": "local",
-    "description": "",
-    "local": true,
-    "windows": ["main", "second"],
-    "webviews": ["child"],
-    "permissions": ["core:default"]
-  }
-}
+{"local":{"identifier":"local","description":"","local":true,"windows":["main","second"],"webviews":["child"],"permissions":["core:default"]}}

@@ -20,7 +20,9 @@ pub(crate) use cgwindow::capture_cgwindow;
 pub(crate) use error::ScreenshotError;
 pub(crate) use ipc::handle_screenshot;
 #[cfg(target_os = "macos")]
-pub(crate) use native::{WebviewSnapshot, capture_wkwebview_png};
+pub(crate) use native::WebviewSnapshot;
+#[cfg(all(feature = "wry", target_os = "macos"))]
+pub(crate) use native::capture_wkwebview_png;
 #[cfg(target_os = "macos")]
 pub(crate) use probe::{ScreenshotBackend, selected_backend};
 #[cfg(target_os = "macos")]
