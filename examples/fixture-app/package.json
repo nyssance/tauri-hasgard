@@ -13,13 +13,13 @@
     "test:e2e:stress": "bun run build:e2e && HASGARD_NATIVE_STRESS=1 playwright test --config e2e/playwright.config.ts native-focus.spec.ts"
   },
   "dependencies": {
-    "@tauri-apps/api": "^3.0.0-alpha.3"
+    "@tauri-apps/api": "^3.0.0-alpha.4"
   },
   "devDependencies": {
     "@nyssance/tauri-hasgard": "workspace:*",
-    "@playwright/test": "^1.65.2",
-    "@tauri-apps/cli": "^3.0.0-alpha.6",
-    "@types/node": "^26.6.11",
+    "@playwright/test": "^1.66.0",
+    "@tauri-apps/cli": "^3.0.0-alpha.7",
+    "@types/node": "^26.6.12",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }

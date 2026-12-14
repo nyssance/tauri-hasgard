@@ -1,3 +1,7 @@
+# Unreleased
+
+- Require Tauri 3.0.0-alpha.7, `tauri-runtime-wry` 3.0.0-alpha.7 and, for CEF, `tauri-runtime-cef` 3.0.0-alpha.8.
+
 # 0.8.4 (2026-11-25)
 
 - CLI text output: `attrs` shows the element's attributes as they are, and a result's `status` is read as a verdict only when it is one (`video start` no longer prints as a failure).

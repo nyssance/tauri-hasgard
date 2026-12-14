@@ -6,8 +6,8 @@ Opt-in backend for apps built on `tauri-runtime-cef`. The CLI, MCP server and Pl
 
 ```toml
 [dependencies]
-tauri = { version = "3.0.0-alpha.6", features = ["unstable"] }
-tauri-runtime-cef = { version = "3.0.0-alpha.7", features = ["unstable"] }
+tauri = { version = "3.0.0-alpha.7", features = ["unstable"] }
+tauri-runtime-cef = { version = "3.0.0-alpha.8", features = ["unstable"] }
 tauri-plugin-hasgard = { version = "0.8", features = ["cef"] }
 ```
 
