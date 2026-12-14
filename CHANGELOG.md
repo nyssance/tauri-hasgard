@@ -1,6 +1,7 @@
 # Unreleased
 
 - Require Tauri 3.0.0-alpha.7, `tauri-runtime-wry` 3.0.0-alpha.7 and, for CEF, `tauri-runtime-cef` 3.0.0-alpha.8.
+- On macOS, Wry now reports the application's start URL as `tauri://localhost/`, with the trailing slash, as the runtime itself does from this alpha on.
 
 # 0.8.4 (2026-11-25)
 

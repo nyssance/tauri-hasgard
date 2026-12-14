@@ -183,7 +183,7 @@ test("snapshot baselines stay isolated between real windows", async ({ hasgard, 
 test("reports the page title and URL without a full state read", async ({ window }) => {
   await expect(window.title()).resolves.toBe("Hasgard fixture")
   await expect(window.url()).resolves.toBe(
-    process.platform === "win32" ? "http://tauri.localhost/" : "tauri://localhost"
+    process.platform === "win32" ? "http://tauri.localhost/" : "tauri://localhost/"
   )
 })
 
