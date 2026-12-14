@@ -13,16 +13,17 @@ name = "tauri_hasgard_fixture_app"
 crate-type = ["rlib"]
 
 [build-dependencies]
-tauri-build = { version = "3.0.0-alpha.4", features = [] }
+tauri-build = { version = "3.0.0-alpha.5", features = [] }
 
 [features]
 hasgard-testing = ["dep:tauri-plugin-global-shortcut", "dep:rmcp", "dep:serde_json", "dep:tokio", "tauri-plugin-hasgard/mcp"]
 
 [dependencies]
-tauri = { version = "3.0.0-alpha.6", features = [] }
-tauri-runtime-wry = "3.0.0-alpha.6"
+tauri = { version = "3.0.0-alpha.7", features = [] }
+tauri-runtime-wry = "3.0.0-alpha.7"
 # Its open, save and message commands are what `nativeDialog.*` answers.
-tauri-plugin-dialog = "3.0.0-alpha.4"
+# Without the default `gtk3`: its file dialogs bind an older GTK than Tauri alpha.7 links.
+tauri-plugin-dialog = { version = "3.0.0-alpha.4", default-features = false, features = ["xdg-portal"] }
 tauri-plugin-hasgard = { path = "../../../crates/tauri-plugin-hasgard" }
 # The in-process MCP check drives the plugin's server with an rmcp client over an in-memory pipe.
 rmcp = { version = "3", default-features = false, features = ["client", "server", "transport-async-rw"], optional = true }

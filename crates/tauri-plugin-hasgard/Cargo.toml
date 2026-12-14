@@ -17,6 +17,8 @@ exclude = ["js/*.test.mjs"]
 workspace = true
 
 [features]
+# The application names the runtime it automates; neither is on by default.
+wry = ["dep:tauri-runtime-wry"]
 cef = ["dep:tauri-runtime-cef"]
 mcp = ["dep:tauri-hasgard-mcp"]
 
@@ -28,13 +30,13 @@ futures-util = { version = "0.3", default-features = false, features = ["alloc"]
 tracing.workspace = true
 thiserror = "2"
 uuid = { version = "1", features = ["v4"] }
-tauri = { version = "3.0.0-alpha.6", features = ["unstable"] }
-tauri-runtime-wry = "3.0.0-alpha.6"
-tauri-runtime-cef = { version = "3.0.0-alpha.7", features = ["unstable"], optional = true }
+tauri = { version = "3.0.0-alpha.7", features = ["unstable"] }
+tauri-runtime-wry = { version = "3.0.0-alpha.7", optional = true }
+tauri-runtime-cef = { version = "3.0.0-alpha.8", features = ["unstable"], optional = true }
 base64 = "0.23"
 enigo = "0.6"
 arboard = { version = "3", default-features = false }
-tauri-hasgard-mcp = { version = "0.8.4", path = "../tauri-hasgard-mcp", optional = true }
+tauri-hasgard-mcp = { version = "0.8", path = "../tauri-hasgard-mcp", optional = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"
@@ -71,4 +73,4 @@ serial_test = "4"
 tokio = { workspace = true, features = ["test-util", "macros"] }
 
 [build-dependencies]
-tauri-plugin = { version = "3.0.0-alpha.4", features = ["build"] }
+tauri-plugin = { version = "3.0.0-alpha.5", features = ["build"] }

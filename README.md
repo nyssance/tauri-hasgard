@@ -21,7 +21,7 @@ Hasgard does not launch a browser, emulate a Tauri webview or provide a fake `Pa
 From your Tauri project's `src-tauri` directory:
 
 ```sh
-cargo add tauri-plugin-hasgard tauri-runtime-wry@3.0.0-alpha.6
+cargo add tauri-plugin-hasgard tauri-runtime-wry@3.0.0-alpha.7
 ```
 
 Register the plugin and the Wry runtime in your builder:
@@ -69,7 +69,7 @@ Then inspect the running app:
 $ tauri-hasgard ping
 ✓ Connected. Plugin and CLI both 0.8.4.
 $ tauri-hasgard windows
-main       tauri://localhost                 My application
+main       tauri://localhost/                My application
 $ tauri-hasgard --window main snapshot -i
 - textbox "Display name" [ref=e1]
 - button "Save" [ref=e2]
@@ -128,7 +128,7 @@ See the [Playwright guide](packages/playwright/README.md) for fixture setup, lif
 
 | Component | Support |
 | --- | --- |
-| Tauri | 3.0.0-alpha.6 |
+| Tauri | 3.0.0-alpha.7 |
 | Webview | Wry; CEF is opt-in |
 | CLI binaries | macOS Apple Silicon, Windows x64, Linux x64 |
 

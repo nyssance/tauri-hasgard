@@ -9,11 +9,12 @@ publish = false
 unwrap_used = "deny"
 
 [build-dependencies]
-tauri-build = { version = "3.0.0-alpha.4", features = [] }
+tauri-build = { version = "3.0.0-alpha.5", features = [] }
 
 [dependencies]
-tauri = { version = "3.0.0-alpha.6", features = ["unstable"] }
-tauri-runtime-cef = { version = "3.0.0-alpha.7", features = ["unstable"] }
+tauri = { version = "3.0.0-alpha.7", features = ["unstable"] }
+tauri-runtime-cef = { version = "3.0.0-alpha.8", features = ["unstable"] }
 tauri-plugin-hasgard = { path = "../../../crates/tauri-plugin-hasgard", features = ["cef"] }
 # Its open, save and message commands are what `nativeDialog.*` answers.
-tauri-plugin-dialog = "3.0.0-alpha.4"
+# Without the default `gtk3`: its file dialogs bind an older GTK than Tauri alpha.7 links.
+tauri-plugin-dialog = { version = "3.0.0-alpha.4", default-features = false, features = ["xdg-portal"] }
