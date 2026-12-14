@@ -191,6 +191,7 @@ impl EvalEngine {
         self.authorize(window, url)
     }
 
+    #[cfg(any(feature = "wry", test))]
     pub fn check_origin(&self, window: &str, url: &tauri::Url) -> Result<String, String> {
         let source = origin(url)?;
         if self.allowed.lock().expect("allowed lock poisoned").get(window).is_none_or(|allowed| allowed != &source) {
@@ -238,6 +239,7 @@ impl EvalEngine {
         if remaining.is_zero() { Err("Eval request expired".into()) } else { Ok(remaining) }
     }
 
+    #[cfg(feature = "wry")]
     pub fn pending_nonce(&self, id: u64) -> Result<String, String> {
         self.pending
             .lock()
@@ -283,6 +285,7 @@ impl EvalEngine {
     /// not drop the `result` field — otherwise a void expression (e.g.,
     /// `element.click()`) would cause the handler to log a bogus "neither
     /// result nor error" warning (#48).
+    #[cfg(any(feature = "wry", test))]
     #[must_use]
     pub fn wrap_script(id: u64, script: &str, nonce: &str) -> String {
         let nonce = serde_json::to_string(nonce).expect("string serializes");

@@ -1,5 +1,6 @@
 # Unreleased
 
+- **Breaking:** the Wry runtime is the `wry` feature, beside `cef`, and neither is on by default. An application on Wry adds `features = ["wry"]`; one on CEF alone no longer builds `tauri-runtime-wry`, nor the GTK it links on Linux.
 - Require Tauri 3.0.0-alpha.7, `tauri-runtime-wry` 3.0.0-alpha.7 and, for CEF, `tauri-runtime-cef` 3.0.0-alpha.8.
 - On macOS, Wry now reports the application's start URL as `tauri://localhost/`, with the trailing slash, as the runtime itself does from this alpha on.
 

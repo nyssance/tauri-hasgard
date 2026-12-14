@@ -9,7 +9,7 @@ pub(crate) mod native;
 pub(crate) mod probe;
 #[cfg(target_os = "macos")]
 pub(crate) mod screencapture;
-#[cfg(windows)]
+#[cfg(all(feature = "wry", windows))]
 pub(crate) mod webview2;
 #[cfg(target_os = "macos")]
 pub(crate) mod window_id;
@@ -20,7 +20,9 @@ pub(crate) use cgwindow::capture_cgwindow;
 pub(crate) use error::ScreenshotError;
 pub(crate) use ipc::handle_screenshot;
 #[cfg(target_os = "macos")]
-pub(crate) use native::{WebviewSnapshot, capture_wkwebview_png};
+pub(crate) use native::WebviewSnapshot;
+#[cfg(all(feature = "wry", target_os = "macos"))]
+pub(crate) use native::capture_wkwebview_png;
 #[cfg(target_os = "macos")]
 pub(crate) use probe::{ScreenshotBackend, selected_backend};
 #[cfg(target_os = "macos")]

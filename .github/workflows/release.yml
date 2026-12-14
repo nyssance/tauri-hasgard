@@ -29,7 +29,7 @@ jobs:
       # Unit suites only, without the CEF build: a few minutes, and they catch protocol and bridge regressions.
       - run: bun run test
       - run: bun test crates/tauri-plugin-hasgard/js/*.test.mjs
-      - run: cargo test --locked -p tauri-hasgard-mcp -p tauri-hasgard-cli -p tauri-plugin-hasgard
+      - run: cargo test --locked -p tauri-hasgard-mcp -p tauri-hasgard-cli -p tauri-plugin-hasgard --features tauri-plugin-hasgard/wry
   cli:
     needs: validate
     strategy:

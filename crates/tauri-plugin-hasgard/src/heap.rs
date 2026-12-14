@@ -17,7 +17,10 @@
 //! live objects only.
 
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, RwLock, mpsc};
+#[cfg(feature = "wry")]
+use std::sync::mpsc;
+use std::sync::{Arc, RwLock};
+#[cfg(feature = "wry")]
 use std::time::Duration;
 
 use serde_json::{Value, json};
@@ -46,11 +49,14 @@ fn heap_snapshot_fn() -> Option<HeapSnapshotFn> {
 }
 
 /// A full collection plus serialization of a large heap takes seconds.
+#[cfg(feature = "wry")]
 const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(120);
 
 /// The single-use sender behind a mutex, for completion callbacks typed `Fn`.
+#[cfg(feature = "wry")]
 type Reply = Arc<std::sync::Mutex<Option<mpsc::SyncSender<Result<String, String>>>>>;
 
+#[cfg(feature = "wry")]
 fn reply(slot: &Reply, outcome: Result<String, String>) {
     if let Some(sender) = slot.lock().ok().and_then(|mut guard| guard.take()) {
         // A dropped receiver means the caller already timed out.
@@ -58,7 +64,7 @@ fn reply(slot: &Reply, outcome: Result<String, String>) {
     }
 }
 
-#[cfg(target_os = "macos")]
+#[cfg(all(feature = "wry", target_os = "macos"))]
 mod platform {
     use std::sync::{Arc, Mutex, mpsc};
     use std::time::Duration;
@@ -244,7 +250,7 @@ return snapshotData;";
     }
 }
 
-#[cfg(windows)]
+#[cfg(all(feature = "wry", windows))]
 mod platform {
     use std::sync::{Arc, Mutex, mpsc};
 
@@ -338,6 +344,7 @@ mod platform {
     }
 }
 
+#[cfg(feature = "wry")]
 pub(crate) use platform::capture;
 
 /// JSON-RPC `heap.snapshot`: `{ output_path }` (absolute, parent must exist) →

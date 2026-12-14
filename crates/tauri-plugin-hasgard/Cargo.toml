@@ -17,10 +17,10 @@ exclude = ["js/*.test.mjs"]
 workspace = true
 
 [features]
-# The application names the runtime it automates; neither is on by default.
-wry = ["dep:tauri-runtime-wry"]
+# The application names each runtime it automates; neither is on by default.
 cef = ["dep:tauri-runtime-cef"]
 mcp = ["dep:tauri-hasgard-mcp"]
+wry = ["dep:tauri-runtime-wry", "dep:objc2-web-kit", "dep:webview2-com"]
 
 [dependencies]
 serde.workspace = true
@@ -42,7 +42,7 @@ tauri-hasgard-mcp = { version = "0.8", path = "../tauri-hasgard-mcp", optional =
 libc = "0.2"
 
 [target.'cfg(windows)'.dependencies]
-webview2-com = "0.39"
+webview2-com = { version = "0.39", optional = true }
 windows = { version = "0.62", features = [
     "Win32_Security",
     "Win32_Security_Authorization",
@@ -63,7 +63,7 @@ block2 = "0.6"
 objc2-core-graphics = { version = "0.3", default-features = false, features = ["CGEvent", "CGEventTypes", "CGRemoteOperation", "CGEventSource"] }
 objc2-app-kit = { version = "0.3", features = ["NSWindow", "NSResponder", "NSMenu", "NSView", "NSTextInputContext", "NSImage", "NSImageRep", "NSBitmapImageRep"] }
 objc2-foundation = { version = "0.3", features = ["NSData", "NSDictionary", "NSError", "NSString", "NSObject"] }
-objc2-web-kit = { version = "0.3", features = ["WKWebView", "WKSnapshotConfiguration", "WKContentWorld", "WKFrameInfo", "WKPreferences", "WKWebViewConfiguration", "block2"] }
+objc2-web-kit = { version = "0.3", optional = true, features = ["WKWebView", "WKSnapshotConfiguration", "WKContentWorld", "WKFrameInfo", "WKPreferences", "WKWebViewConfiguration", "block2"] }
 core-foundation = "0.10"
 core-graphics = "0.25"
 image = { version = "0.25", default-features = false, features = ["png"] }

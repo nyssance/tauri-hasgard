@@ -21,7 +21,8 @@ Hasgard does not launch a browser, emulate a Tauri webview or provide a fake `Pa
 From your Tauri project's `src-tauri` directory:
 
 ```sh
-cargo add tauri-plugin-hasgard tauri-runtime-wry@3.0.0-alpha.7
+cargo add tauri-plugin-hasgard --features wry
+cargo add tauri-runtime-wry@3.0.0-alpha.7
 ```
 
 Register the plugin and the Wry runtime in your builder:

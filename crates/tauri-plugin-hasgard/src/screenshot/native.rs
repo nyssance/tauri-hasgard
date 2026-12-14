@@ -7,9 +7,12 @@
 //! The result covers the webview's viewport only; window chrome is not part
 //! of it.
 
+#[cfg(feature = "wry")]
 use std::sync::{Arc, Mutex, mpsc};
+#[cfg(feature = "wry")]
 use std::time::Duration;
 
+#[cfg(feature = "wry")]
 use super::ScreenshotError;
 
 /// A finished webview snapshot: the encoded PNG plus the metadata the
@@ -25,6 +28,7 @@ pub(crate) struct WebviewSnapshot {
 
 /// `WebKit` renders the snapshot on its own schedule; a wedged `WebContent`
 /// process must surface as an error instead of hanging the RPC forever.
+#[cfg(feature = "wry")]
 const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(10);
 
 /// Capture a Tauri `WebviewWindow` through `WKWebView` `takeSnapshotWithConfiguration:`.
@@ -38,6 +42,7 @@ const SNAPSHOT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Returns [`ScreenshotError::CaptureFailed`] when the webview handle cannot
 /// be reached, `WebKit` reports an error or no image, the image cannot be
 /// encoded as PNG, or the completion handler never fires.
+#[cfg(feature = "wry")]
 pub(crate) fn capture_wkwebview_png<R: tauri::Runtime>(
     window: &tauri::WebviewWindow<R>,
 ) -> Result<WebviewSnapshot, ScreenshotError>
@@ -107,6 +112,7 @@ where
 }
 
 /// Encode the `NSImage` `WebKit` handed back as PNG bytes, or surface its error.
+#[cfg(feature = "wry")]
 fn encode_png(image: *mut objc2_app_kit::NSImage, error: *mut objc2_foundation::NSError) -> Result<Vec<u8>, String> {
     use objc2_app_kit::{NSBitmapImageFileType, NSBitmapImageRep};
     use objc2_foundation::NSDictionary;

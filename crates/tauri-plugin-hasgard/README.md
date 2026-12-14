@@ -2,7 +2,11 @@
 
 The in-app half of [Tauri Hasgard](https://github.com/nyssance/tauri-hasgard): it serves JSON-RPC over a Unix socket or Windows named pipe so the `tauri-hasgard` CLI, its MCP server and the Playwright fixture can drive the application's real webviews.
 
+The plugin has no default runtime: enable `cef`, `wry`, or both, for the runtimes the application is built with.
+
 ## Wry
+
+Enable the `wry` feature:
 
 ```rust
 tauri::Builder::default()

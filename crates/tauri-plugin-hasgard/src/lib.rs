@@ -3,7 +3,9 @@ mod automation;
 #[cfg(all(feature = "cef", any(unix, windows)))]
 mod cef;
 #[cfg(any(unix, windows))]
-pub use automation::{Automation, Options, RpcError, init, init_with_options};
+pub use automation::{Automation, Options, RpcError};
+#[cfg(all(feature = "wry", any(unix, windows)))]
+pub use automation::{init, init_with_options};
 #[cfg(all(feature = "cef", any(unix, windows)))]
 pub use automation::{init_cef, init_cef_with_executor};
 /// The MCP server crate behind [`Automation::mcp_server`].
@@ -192,7 +194,7 @@ fn sanitize_identifier(raw: &str) -> String {
 ///
 /// If `window` is `Some(label)`, targets that specific window (error if not found).
 /// If `window` is `None`, targets the conventional `main` window.
-#[cfg(any(unix, windows))]
+#[cfg(all(feature = "wry", any(unix, windows)))]
 fn make_eval_fn<R: tauri::Runtime>(app: &tauri::AppHandle<R>, engine: EvalEngine) -> EvalFn {
     let handle = app.clone();
     Arc::new(move |window: Option<&str>, id: Option<u64>, script: server::EvalScript| {
@@ -242,7 +244,7 @@ fn make_eval_fn<R: tauri::Runtime>(app: &tauri::AppHandle<R>, engine: EvalEngine
 /// Resolution mirrors `make_eval_fn`: explicit label first, otherwise `main`.
 /// Webview capture for `screenshot_native` without a `window_id`: resolves the
 /// label like `EvalFn` and renders through `WKWebView` `takeSnapshot:`.
-#[cfg(target_os = "macos")]
+#[cfg(all(feature = "wry", target_os = "macos"))]
 fn make_snapshot_fn<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> screenshot::SnapshotFn
 where
     R::Handle: tauri_runtime_wry::AsWryHandle,
@@ -256,7 +258,7 @@ where
 }
 
 /// `heap.snapshot`: resolves the label like `EvalFn` and snapshots that webview's heap.
-#[cfg(any(target_os = "macos", windows))]
+#[cfg(all(feature = "wry", any(target_os = "macos", windows)))]
 fn make_heap_snapshot_fn<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> heap::HeapSnapshotFn
 where
     R::Handle: tauri_runtime_wry::AsWryHandle,
@@ -270,7 +272,7 @@ where
 }
 
 /// `screenshot`: resolves the label like `EvalFn` and takes that webview's composited pixels.
-#[cfg(windows)]
+#[cfg(all(feature = "wry", windows))]
 fn make_page_capture_fn<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> screenshot::PageCaptureFn
 where
     R::Handle: tauri_runtime_wry::AsWryHandle,
@@ -283,7 +285,7 @@ where
     })
 }
 
-#[cfg(any(unix, windows))]
+#[cfg(all(feature = "wry", any(unix, windows)))]
 fn make_press_hooks<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> PressHooksRef
 where
     R::Handle: tauri_runtime_wry::AsWryHandle,

@@ -4,7 +4,8 @@ use objc2_core_graphics::{CGEvent, CGEventField};
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU8, Ordering};
-use tauri::{Manager, Runtime};
+use tauri::Manager;
+#[cfg(feature = "wry")]
 use tauri_runtime_wry::WebviewWryExt;
 
 /// Read actual `AppKit` focus on the main thread; a queued `set_focus` request alone
@@ -50,8 +51,8 @@ pub(crate) fn macos_window_is_focused<R: tauri::Runtime>(
     Ok(application.isActive() && native.isKeyWindow())
 }
 
-#[cfg(target_os = "macos")]
-pub(crate) fn focus<R: Runtime>(window: &tauri::WebviewWindow<R>) -> Result<(), String>
+#[cfg(feature = "wry")]
+pub(crate) fn focus<R: tauri::Runtime>(window: &tauri::WebviewWindow<R>) -> Result<(), String>
 where
     R::Handle: tauri_runtime_wry::AsWryHandle,
 {
