@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.5 — 2026-12-14
+
+No change to the client; released with plugin 0.8.5.
+
 ## 0.8.4 — 2026-11-25
 
 Needs plugin 0.8.4: `waitForDownload` reads the `session` the plugin now answers with.

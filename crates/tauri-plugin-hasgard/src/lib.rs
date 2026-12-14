@@ -1,3 +1,6 @@
+// Without a runtime feature there is no entry point, so nothing below is reachable.
+#![cfg_attr(not(any(feature = "cef", feature = "wry")), allow(dead_code, unused_imports))]
+
 #[cfg(any(unix, windows))]
 mod automation;
 #[cfg(all(feature = "cef", any(unix, windows)))]

@@ -33,7 +33,7 @@
     },
     "packages/playwright": {
       "name": "@nyssance/tauri-hasgard",
-      "version": "0.8.4",
+      "version": "0.8.5",
       "devDependencies": {
         "@playwright/test": "^1.66.0",
         "@types/node": "^26.6.12",
