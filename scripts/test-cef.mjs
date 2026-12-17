@@ -697,7 +697,7 @@ print(json.dumps(out))`,
   })
   exited = await exit(10_000)
   assert.ok(exited, "Graceful exit")
-  // On Windows, tauri-runtime-cef 3.0.0-alpha.7 sometimes dies with an access violation while
+  // On Windows, tauri-runtime-cef 3.0.0-alpha.7 and alpha.8 sometimes dies with an access violation while
   // it shuts down. scripts/probe-cef-exit.mjs measured it in one of eight launches with this
   // plugin not loaded at all, and more often while a child webview is alive. This child
   // process API reports 0xC0000005 as 5. It is the runtime's own exit, so it is reported
