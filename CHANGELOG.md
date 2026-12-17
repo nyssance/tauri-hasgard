@@ -5,6 +5,7 @@
 - Playwright: `HasgardRpcClient.call` is typed by method name and takes only the parameters that method declares; `send` sends a request as given.
 - CLI: `screenshot` no longer sends the application the path it saves to.
 - MCP: the `dialog` tool's `action` is an enumeration in its schema.
+- CLI: `--window` on `windows`, `clipboard` and `event listen`, `unlisten`, `list` and `clear` is refused instead of dropped; they act on the application. The default from `TAURI_HASGARD_WINDOW` is still let pass.
 - Tests vary every argument of every CLI command and MCP tool and require the request to change with it, and the native end-to-end suites hold every answer to the described result.
 
 # 0.8.5 (2026-12-14)

@@ -125,14 +125,7 @@ fn baselines(path: &str) -> Option<Vec<Vec<&'static str>>> {
 const LOCAL: &[(&str, &str, &str)] = &[
     ("*", "json", "how the answer is printed"),
     ("*", "socket", "which application to connect to"),
-    ("windows", "window", "lists every window"),
     ("screenshot", "path", "where the command saves the image it is answered with"),
-    ("event listen", "window", "the record of events is the application's; only `emit` is narrowed to a window"),
-    ("event unlisten", "window", "the record of events is the application's; only `emit` is narrowed to a window"),
-    ("event list", "window", "the record of events is the application's; only `emit` is narrowed to a window"),
-    ("event clear", "window", "the record of events is the application's; only `emit` is narrowed to a window"),
-    ("clipboard read", "window", "the clipboard belongs to the system, not to a window"),
-    ("clipboard write", "window", "the clipboard belongs to the system, not to a window"),
     ("logs", "follow", "repeats the command, reading from the last entry it printed"),
     ("network", "follow", "repeats the command, reading from the last entry it printed"),
     ("assert text", "expected", "compared with the text the application answers"),
@@ -306,6 +299,7 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
     let mut found = Vec::new();
     leaves(&root, &[], &mut found);
     let mut ignored = Vec::new();
+    let mut refused = Vec::new();
     let mut untried = Vec::new();
     let mut silent = Vec::new();
     let mut reached = BTreeSet::new();
@@ -331,6 +325,9 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
         };
         let mut forwarded: BTreeSet<String> = BTreeSet::new();
         let mut accepted: BTreeSet<String> = BTreeSet::new();
+        // The values the parser enumerates, and those of them some command line was accepted with.
+        let mut offered: BTreeSet<(String, String)> = BTreeSet::new();
+        let mut taken: BTreeSet<(String, String)> = BTreeSet::new();
         let mut asked: Vec<(Vec<String>, Calls)> = Vec::new();
         for base in &starts {
             let plain = match requests(base).await {
@@ -355,19 +352,26 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
             asked.push((base.clone(), plain.clone()));
             for argument in arguments.iter().filter(|argument| !writes(argument)) {
                 let values = if takes_value(argument) { candidates(argument) } else { vec![String::new()] };
+                let enumerated = !argument.get_possible_values().is_empty();
                 for value in values {
                     let Some(line) = varied(leaf, base, argument, &value) else { continue };
                     if line == *base {
+                        taken.insert((argument.get_id().to_string(), value));
                         continue;
+                    }
+                    if enumerated {
+                        offered.insert((argument.get_id().to_string(), value.clone()));
                     }
                     // An option given its default says nothing new; it is sent if the request carries it.
                     let default = argument.get_default_values().iter().any(|default| default.to_str() == Some(&value));
                     if default && plain.iter().any(|(_, params)| holds(params, &value)) {
+                        taken.insert((argument.get_id().to_string(), value));
                         accepted.insert(argument.get_id().to_string());
                         forwarded.insert(argument.get_id().to_string());
                         continue;
                     }
                     let Ok(made) = requests(&line).await else { continue };
+                    taken.insert((argument.get_id().to_string(), value));
                     sent(&made, &mut reached);
                     accepted.insert(argument.get_id().to_string());
                     if made != plain {
@@ -376,10 +380,14 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
                 }
             }
         }
+        for (name, value) in offered.difference(&taken) {
+            refused.push(format!("{path} {name} = {value}"));
+        }
         for argument in arguments.iter().filter(|argument| !writes(argument)) {
             let name = argument.get_id().as_str();
-            // `--frame` is refused outright by the commands that have no document to scope.
-            if name == "frame" && !accepted.contains(name) {
+            // `--frame` is refused outright by the commands that have no document to scope,
+            // and `--window` by those that act on the application.
+            if matches!(name, "frame" | "window") && !accepted.contains(name) {
                 continue;
             }
             match (forwarded.contains(name), listed(LOCAL, &path, name)) {
@@ -393,6 +401,7 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
         }
     }
     assert!(silent.is_empty(), "command lines this test starts from that asked the application nothing: {silent:#?}");
+    assert!(refused.is_empty(), "values the parser enumerates and no command line is accepted with: {refused:#?}");
     assert!(untried.is_empty(), "arguments this test found no accepted value for: {untried:#?}");
     assert!(ignored.is_empty(), "arguments a command takes and never sends: {ignored:#?}");
 

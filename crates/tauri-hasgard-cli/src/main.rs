@@ -213,6 +213,27 @@ where
             "--frame scopes commands that act in a document; this one does not take it",
         ));
     }
+    // The clipboard is the system's and the record of events the application's. A `--window`
+    // given to them would be dropped and the command would run as if it had been honoured.
+    // The default window from the environment is not a request of this command and is let pass.
+    if on_command_line
+        && matches!(
+            args.command,
+            Command::Windows
+                | Command::Clipboard(_)
+                | Command::Event(
+                    cli::EventCommand::Listen { .. }
+                        | cli::EventCommand::Unlisten { .. }
+                        | cli::EventCommand::List { .. }
+                        | cli::EventCommand::Clear
+                )
+        )
+    {
+        return Err(<Cli as clap::CommandFactory>::command().error(
+            clap::error::ErrorKind::ArgumentConflict,
+            "--window names the window a command acts on; this one acts on the application and does not take it",
+        ));
+    }
     args.window_given = on_command_line;
     if matches!(args.command, Command::Event(_) | Command::Downloads(_)) && !on_command_line {
         args.window = None;
@@ -1262,6 +1283,29 @@ mod tests {
 
     use super::*;
     use serial_test::serial;
+
+    #[test]
+    fn a_window_is_refused_by_commands_that_act_on_the_application() {
+        for line in [
+            &["tauri-hasgard", "--window", "main", "windows"][..],
+            &["tauri-hasgard", "clipboard", "read", "--window", "main"][..],
+            &["tauri-hasgard", "--window", "main", "clipboard", "write", "x"][..],
+            &["tauri-hasgard", "--window", "main", "event", "listen", "ready"][..],
+            &["tauri-hasgard", "event", "unlisten", "ready", "--window", "main"][..],
+            &["tauri-hasgard", "--window", "main", "event", "list"][..],
+            &["tauri-hasgard", "--window", "main", "event", "clear"][..],
+        ] {
+            let refused = parse_cli(line.iter().copied()).map(|_| ()).expect_err("no window to act on");
+            assert_eq!(refused.kind(), clap::error::ErrorKind::ArgumentConflict, "{line:?}");
+        }
+        // One window alone can be sent an event, and its downloads alone listed.
+        for line in [
+            &["tauri-hasgard", "--window", "main", "event", "emit", "ready"][..],
+            &["tauri-hasgard", "--window", "main", "downloads", "list"][..],
+        ] {
+            assert_eq!(parse_cli(line.iter().copied()).expect("narrowed").window.as_deref(), Some("main"));
+        }
+    }
 
     #[test]
     fn a_frame_is_refused_by_commands_that_have_no_document() {
