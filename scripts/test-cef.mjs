@@ -666,7 +666,9 @@ print(json.dumps(out))`,
     await probe("setInputFiles", { selector: "#pc-file", files: [file] })
     await probe("drop", { selector: "#pc-b", files: [file] })
     await probe("forms.dump")
-    await probe("watch", { timeout: 300 })
+    await evaluate("main", 'setTimeout(() => document.querySelector("#pc-b").append("x"), 150), null')
+    await probe("watch", { timeout: 5000 })
+    await probe("video.status")
     await probe("storage.set", { key: "pc", value: "1" })
     await probe("storage.get", { key: "pc" })
     await probe("storage.list")
@@ -683,6 +685,7 @@ print(json.dumps(out))`,
     await probe("window.restore")
     await probe("window.maximize")
     await probe("window.restore")
+    await probe("window.close", {}, "second")
     for (const line of probeErrors) console.log(`PROTOCOL-PROBE-ERROR ${line}`)
     pass("the rest of the protocol was called once")
   }

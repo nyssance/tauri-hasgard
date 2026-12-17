@@ -5,6 +5,8 @@
 - Playwright: `HasgardRpcClient.call` is typed by method name and takes only the parameters that method declares; `send` sends a request as given.
 - CLI: `screenshot` no longer sends the application the path it saves to.
 - MCP: the `dialog` tool's `action` is an enumeration in its schema.
+- Fix `windows.list` failing with `-32603` while a window is closing: a window that closed between being enumerated and being read is left out of the listing.
+- Playwright: a window's `call` checks its parameters against the description like every other call; locator actions and reads had bypassed the check.
 - CLI: `--window` on `windows`, `clipboard` and `event listen`, `unlisten`, `list` and `clear` is refused instead of dropped; they act on the application. The default from `TAURI_HASGARD_WINDOW` is still let pass.
 - Tests vary every argument of every CLI command and MCP tool and require the request to change with it, and the native end-to-end suites hold every answer to the described result.
 
