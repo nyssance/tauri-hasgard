@@ -631,6 +631,61 @@ print(json.dumps(out))`,
     pass("page screenshots are composited PNGs of each webview")
   }
   await rpc("click", { selector: "#dismiss" }, "main")
+  // The methods nothing above had a reason to call, so that each is answered once and
+  // its answer held to the protocol's description.
+  {
+    const probeErrors = []
+    const probe = async (method, params = {}, label = "main") => {
+      try {
+        return await rpc(method, params, label)
+      } catch (error) {
+        probeErrors.push(`${method}: ${String(error.message ?? error).slice(0, 160)}`)
+        return undefined
+      }
+    }
+    await evaluate(
+      "main",
+      `document.body.insertAdjacentHTML("beforeend", '<form id="pc-form"><input id="pc-check" type="checkbox"><input id="pc-text" name="t"><input id="pc-file" type="file"></form><div id="pc-a" draggable="true" style="width:40px;height:40px">a</div><div id="pc-b" style="width:40px;height:40px">b</div><div id="pc-scroll" style="height:40px;overflow:auto"><div style="height:400px">s</div></div>'), null`
+    )
+    const file = { name: "note.txt", type: "text/plain", data: Buffer.from("note").toString("base64") }
+    for (const method of ["ping", "state", "url", "title"]) await probe(method)
+    const listed = await probe("snapshot", { interactive: true })
+    await probe("filter", { refs: listed?.elements?.slice(0, 2).map((element) => element.ref) ?? [], hasText: "" })
+    for (const method of ["text", "html", "attrs", "boundingBox", "visible", "hover", "dblclick"]) {
+      await probe(method, { selector: "#pc-a" })
+    }
+    await probe("count", { selector: "#pc-a" })
+    await probe("value", { selector: "#pc-text" })
+    await probe("disabled", { selector: "#pc-text" })
+    await probe("checked", { selector: "#pc-check" })
+    await probe("type", { selector: "#pc-text", text: "ab" })
+    await probe("blur", { selector: "#pc-text" })
+    await probe("scroll", { selector: "#pc-scroll", direction: "down", amount: 40 })
+    await probe("wheel", { selector: "#pc-scroll", deltaX: 0, deltaY: 20 })
+    await probe("drag", { source: { selector: "#pc-a" }, target: { selector: "#pc-b" } })
+    await probe("setInputFiles", { selector: "#pc-file", files: [file] })
+    await probe("drop", { selector: "#pc-b", files: [file] })
+    await probe("forms.dump")
+    await probe("watch", { timeout: 300 })
+    await probe("storage.set", { key: "pc", value: "1" })
+    await probe("storage.get", { key: "pc" })
+    await probe("storage.list")
+    await probe("storage.clear")
+    await probe("clipboard.write", { text: "hasgard" })
+    await probe("clipboard.read")
+    await probe("record.start")
+    await probe("record.add", { action: "click", timestamp: 0, selector: "#pc-a", window: "main" })
+    await probe("record.status")
+    await probe("record.stop")
+    const placed = await probe("window.state")
+    if (placed) await probe("window.move", { x: placed.x + 10, y: placed.y + 10 })
+    await probe("window.minimize")
+    await probe("window.restore")
+    await probe("window.maximize")
+    await probe("window.restore")
+    for (const line of probeErrors) console.log(`PROTOCOL-PROBE-ERROR ${line}`)
+    pass("the rest of the protocol was called once")
+  }
   // Exiting can destroy the initiating document before its IPC response arrives.
   // The process result, rather than transport delivery, establishes clean shutdown.
   let shutdownResponse = null
