@@ -217,6 +217,7 @@ fn without_remaining_time(calls: Calls) -> Calls {
 #[tokio::test]
 async fn every_tool_argument_reaches_the_application_and_every_parameter_has_a_tool() {
     let mut ignored = Vec::new();
+    let mut refused = Vec::new();
     let mut reached: BTreeSet<(String, String)> = BTreeSet::new();
     for listed in build_tools_with_flag(true) {
         let tool = normalize_tool_name(&listed.name).to_owned();
@@ -227,6 +228,9 @@ async fn every_tool_argument_reaches_the_application_and_every_parameter_has_a_t
         let properties = schema["properties"].as_object().cloned().unwrap_or_default();
         let baselines = baselines(&tool);
         let mut forwarded: BTreeSet<&str> = BTreeSet::new();
+        // The values a schema enumerates, and those of them some call was accepted with.
+        let mut offered: BTreeSet<(String, String)> = BTreeSet::new();
+        let mut taken: BTreeSet<(String, String)> = BTreeSet::new();
         for baseline in &baselines {
             let plain = requests(&tool, baseline)
                 .await
@@ -238,13 +242,19 @@ async fn every_tool_argument_reaches_the_application_and_every_parameter_has_a_t
                 }
             }
             for (name, property) in &properties {
+                let enumerated = property["enum"].is_array();
                 for candidate in candidates(name, property) {
                     if baseline.get(name) == Some(&candidate) {
+                        taken.insert((name.clone(), candidate.to_string()));
                         continue;
                     }
                     let mut varied = baseline.clone();
-                    varied[name] = candidate;
+                    varied[name] = candidate.clone();
+                    if enumerated {
+                        offered.insert((name.clone(), candidate.to_string()));
+                    }
                     let Some(made) = requests(&tool, &varied).await else { continue };
+                    taken.insert((name.clone(), candidate.to_string()));
                     for (method, params) in &made {
                         for sent in params.as_object().into_iter().flat_map(serde_json::Map::keys) {
                             reached.insert((method.clone(), sent.clone()));
@@ -261,6 +271,9 @@ async fn every_tool_argument_reaches_the_application_and_every_parameter_has_a_t
                 }
             }
         }
+        for (name, value) in offered.difference(&taken) {
+            refused.push(format!("{tool}.{name} = {value}"));
+        }
         for name in properties.keys() {
             let local = LOCAL.iter().any(|(owner, argument, _)| *owner == tool && argument == name);
             match (forwarded.contains(name.as_str()), local) {
@@ -270,6 +283,7 @@ async fn every_tool_argument_reaches_the_application_and_every_parameter_has_a_t
             }
         }
     }
+    assert!(refused.is_empty(), "values a tool's schema enumerates and no call is accepted with: {refused:?}");
     assert!(ignored.is_empty(), "arguments a tool advertises and never sends: {ignored:?}");
 
     let mut unreached = Vec::new();

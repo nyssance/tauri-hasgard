@@ -42,3 +42,4 @@ tauri-hasgard-failures/
 
 *.bun-build
 protocol-mismatches.txt
+protocol-mismatches.txt.answered

@@ -3,7 +3,7 @@ import { basename, resolve } from "node:path"
 
 import { pollDelay, sleep } from "./poll.js"
 import { MAX_REQUEST_BYTES } from "./protocol-limits.js"
-import type { Methods } from "./protocol-methods.js"
+import type { MethodName, Methods } from "./protocol-methods.js"
 import type { HasgardRpcClient } from "./rpc-client.js"
 import { HasgardRpcError } from "./rpc-client.js"
 import type {
@@ -1196,11 +1196,12 @@ export class HasgardWindow {
   }
 
   /**
-   * Sends this window a request as given. Nothing here checks it against the protocol's
-   * description; the application does, and refuses a parameter the method does not take.
+   * Calls a method of the protocol on this window. Its parameters are checked against the
+   * protocol's description before they are sent, as the application checks them on arrival.
    */
   async call<T>(method: string, params?: Record<string, JsonValue>): Promise<T> {
-    return this.rpc.send<T>(method, withWindow(this.label, params))
+    // The description is read by name at run time; a name it does not have passes to the application.
+    return (await this.rpc.call(method as MethodName, withWindow(this.label, params) as never)) as T
   }
 
   async runExclusive<T>(operation: () => Promise<T>): Promise<T> {

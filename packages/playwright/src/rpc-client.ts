@@ -30,6 +30,7 @@ export class HasgardRpcClient {
   private socket: Socket | undefined
   private lines: Interface | undefined
   private nextId = 1
+  private readonly answered = new Set<string>()
   private readonly pending = new Map<number, PendingCall>()
 
   constructor(socketPath: string) {
@@ -103,6 +104,11 @@ export class HasgardRpcClient {
         throw new Error(`Hasgard answer does not match the protocol description: ${unexpected}`)
       }
       if (unexpected) appendFileSync(check, `${unexpected}\n`)
+      // Which methods were answered at all, so a run can say which it never held to anything.
+      if (check !== "1" && !this.answered.has(method)) {
+        this.answered.add(method)
+        appendFileSync(`${check}.answered`, `${method}\n`)
+      }
     }
     return result
   }

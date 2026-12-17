@@ -428,12 +428,25 @@ fn make_list_fn<R: tauri::Runtime>(app: &tauri::AppHandle<R>, include_children: 
         // Keep stable ordering for clients and snapshots.
         let list: Result<Vec<serde_json::Value>, String> = windows
             .iter()
-            .map(|(label, wv)| {
-                let url = wv.url().map_err(|error| format!("Failed to read URL for window '{label}': {error}"))?;
-                let title = wv
-                    .window()
-                    .title()
-                    .map_err(|error| format!("Failed to read title for window '{label}': {error}"))?;
+            .filter_map(|(label, wv)| {
+                // A window may close between being enumerated and being read. It is then no
+                // longer one of the application's windows and is left out; a window that is
+                // still there and cannot be read is an error.
+                let read = wv
+                    .url()
+                    .map_err(|error| format!("Failed to read URL for window '{label}': {error}"))
+                    .and_then(|url| {
+                        let title = wv
+                            .window()
+                            .title()
+                            .map_err(|error| format!("Failed to read title for window '{label}': {error}"))?;
+                        Ok((url, title))
+                    });
+                let (url, title) = match read {
+                    Ok(read) => read,
+                    Err(_) if handle.get_webview(label).is_none() => return None,
+                    Err(error) => return Some(Err(error)),
+                };
                 let mut entry = serde_json::json!({
                     "label": label,
                     "window_label": wv.window().label(),
@@ -446,7 +459,7 @@ fn make_list_fn<R: tauri::Runtime>(app: &tauri::AppHandle<R>, include_children: 
                 if let Some(native_id) = native_window_id(&wv.window()) {
                     entry["native_id"] = serde_json::json!(native_id);
                 }
-                Ok(entry)
+                Some(Ok(entry))
             })
             .collect();
         Ok(serde_json::json!({"windows": list?}))
