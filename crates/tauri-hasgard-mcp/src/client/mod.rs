@@ -83,7 +83,14 @@ impl Client {
     }
 
     /// Send one request and return its result value.
+    ///
+    /// The parameters are checked against the protocol's description before anything is
+    /// sent, as the plugin checks them on arrival: a name the method does not take is an
+    /// error here, not a request that reaches an application which may be older and ignore it.
     pub async fn call(&mut self, method: &str, params: Option<serde_json::Value>) -> Result<serde_json::Value> {
+        if let Err(reason) = crate::methods::check_params(method, params.as_ref()) {
+            bail!("{reason}");
+        }
         let (reader, writer, next_id, line, writing) = match &mut self.0 {
             Transport::Endpoint { reader, writer, next_id, line, writing } => (reader, writer, next_id, line, writing),
             Transport::InProcess(call) => {
@@ -314,7 +321,7 @@ mod tests {
         });
 
         let mut client = connect_with_retry(&socket).await;
-        let result = client.call("eval", None).await.expect("eval call");
+        let result = client.call("eval", Some(serde_json::json!({"script": "void 0"}))).await.expect("eval call");
         assert_eq!(result, serde_json::Value::Null);
 
         handle.abort();
@@ -341,7 +348,10 @@ mod tests {
         });
 
         let mut client = connect_with_retry(&socket).await;
-        let error = client.call("eval", None).await.expect_err("missing result must fail");
+        let error = client
+            .call("eval", Some(serde_json::json!({"script": "void 0"})))
+            .await
+            .expect_err("missing result must fail");
         assert!(error.to_string().contains("exactly one of result or error"));
 
         handle.abort();

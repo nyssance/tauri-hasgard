@@ -160,6 +160,39 @@ pub fn check_result(name: &str, result: &Value) -> Result<(), String> {
     check(&method["result"], result, "result").map_err(|reason| format!("{name}: {reason}"))
 }
 
+fn sample(kind: &Value) -> Value {
+    match kind {
+        Value::String(name) => match name.as_str() {
+            "string" => Value::from("sample"),
+            "number" | "integer" | "uint" => Value::from(1),
+            "boolean" => Value::from(true),
+            "null" | "json" => Value::Null,
+            named => sample(&description()["types"][&named[1..]]),
+        },
+        Value::Object(form) => {
+            if let Some(values) = form.get("enum").and_then(Value::as_array) {
+                values[0].clone()
+            } else if let Some(item) = form.get("array") {
+                Value::Array(vec![sample(item)])
+            } else if form.contains_key("map") {
+                Value::Object(serde_json::Map::new())
+            } else if let Some(options) = form.get("anyOf").and_then(Value::as_array) {
+                sample(&options[0])
+            } else {
+                let fields = form["object"].as_object().expect("object fields");
+                Value::Object(fields.iter().map(|(name, field)| (name.clone(), sample(&field["type"]))).collect())
+            }
+        }
+        _ => unreachable!("a type is a name or a form"),
+    }
+}
+
+/// A value of the shape the method answers with, for a test that stands in for the application.
+#[must_use]
+pub fn sample_result(name: &str) -> Option<Value> {
+    method(name).map(|method| sample(&method["result"]))
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -230,6 +263,14 @@ mod tests {
         );
         assert_eq!(check_result("url", &json!(5)).expect_err("type"), "url: 'result' must be a string");
         check_result("cookies.get", &json!([])).expect("an empty list");
+    }
+
+    #[test]
+    fn a_sample_result_has_the_shape_its_method_declares() {
+        for method in names() {
+            check_result(method, &sample_result(method).expect("described")).expect(method);
+        }
+        assert_eq!(sample_result("nope"), None);
     }
 
     #[test]
