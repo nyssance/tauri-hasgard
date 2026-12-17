@@ -6,6 +6,8 @@
 //! served over stdio, from inside the application, or over an ACP connection.
 
 mod mcp;
+/// The protocol's methods and the check of a request against them.
+pub mod methods;
 mod protocol;
 
 /// Internals shared with the `tauri-hasgard` CLI. Not a stable API.

@@ -59,26 +59,28 @@ An element target takes one of three forms:
 
 ## Methods
 
-| Area      | Methods                                                                                              |
-| --------- | ---------------------------------------------------------------------------------------------------- |
-| App       | `ping`, `windows.list`, `state`, `url`, `title`, `navigate`, `ipc`, `eval`                           |
-| Read      | `snapshot`, `diff`, `query`, `filter`, `text`, `html`, `value`, `attrs`, `boundingBox`, `forms.dump` |
-| State     | `visible`, `count`, `checked`, `disabled`                                                            |
-| Act       | `click`, `dblclick`, `hover`, `focus`, `blur`, `fill`, `type`, `check`, `select`, `scroll`, `drag`   |
-| Input     | `press`, `wheel`, `setInputFiles`, `drop`                                                            |
-| Wait      | `wait`, `watch`                                                                                      |
-| Window    | `window.state`, `window.resize`, `window.move`, `window.minimize`, `window.maximize`, `window.restore`, `window.close` |
-| Capture   | `screenshot`, `screenshot_native`, `heap.snapshot`, `video.start`, `video.stop`, `video.status`      |
-| Console   | `console.getLogs`, `console.clear`                                                                   |
-| Network   | `network.getRequests`, `network.clear`, `route.add`, `route.list`, `route.clear`                     |
-| Dialogs   | `dialog.list`, `dialog.handle`, `dialog.clear`                                                       |
+<!-- methods:start -->
+| Area | Methods |
+| --- | --- |
+| App | `ping`, `windows.list`, `state`, `url`, `title`, `navigate`, `ipc`, `eval` |
+| Read | `snapshot`, `diff`, `query`, `filter`, `text`, `html`, `value`, `attrs`, `boundingBox`, `forms.dump` |
+| State | `visible`, `count`, `checked`, `disabled` |
+| Act | `click`, `dblclick`, `hover`, `focus`, `blur`, `fill`, `type`, `check`, `select`, `scroll`, `drag` |
+| Input | `press`, `wheel`, `setInputFiles`, `drop` |
+| Wait | `wait`, `watch` |
+| Window | `window.state`, `window.resize`, `window.move`, `window.minimize`, `window.maximize`, `window.restore`, `window.close` |
+| Capture | `screenshot`, `screenshot_native`, `heap.snapshot`, `video.start`, `video.stop`, `video.status` |
+| Console | `console.getLogs`, `console.clear` |
+| Network | `network.getRequests`, `network.clear`, `route.add`, `route.list`, `route.clear` |
+| Dialogs | `dialog.list`, `dialog.handle`, `dialog.clear` |
 | Native dialogs | `nativeDialog.handle`, `nativeDialog.list`, `nativeDialog.clear` |
-| Storage   | `storage.get`, `storage.set`, `storage.list`, `storage.clear`                                        |
-| Cookies   | `cookies.get`, `cookies.set`, `cookies.clear` |
+| Storage | `storage.get`, `storage.set`, `storage.list`, `storage.clear` |
+| Cookies | `cookies.get`, `cookies.set`, `cookies.clear` |
 | Clipboard | `clipboard.read`, `clipboard.write` |
-| Events    | `event.emit`, `event.listen`, `event.unlisten`, `event.list`, `event.clear` |
+| Events | `event.emit`, `event.listen`, `event.unlisten`, `event.list`, `event.clear` |
 | Downloads | `downloads.list`, `downloads.wait`, `downloads.setDirectory`, `downloads.clear` |
-| Recording | `record.start`, `record.add`, `record.stop`, `record.status`                                         |
+| Recording | `record.start`, `record.add`, `record.stop`, `record.status` |
+<!-- methods:end -->
 
 Parameters match the CLI options; `tauri-hasgard <command> --help` documents each. `wait` and `watch` take integer timeouts from 0 through 2,147,483,647 ms.
 

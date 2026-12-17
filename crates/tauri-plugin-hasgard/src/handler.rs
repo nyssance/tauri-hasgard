@@ -86,11 +86,6 @@ fn inject_plugin_version(result: &mut serde_json::Value) {
         obj.insert("plugin_version".to_owned(), serde_json::json!(env!("CARGO_PKG_VERSION")));
     }
 }
-fn is_page_level(method: &str) -> bool {
-    matches!(method, "url" | "title" | "state" | "eval" | "navigate" | "press")
-        || ["storage.", "dialog.", "route."].iter().any(|family| method.starts_with(family))
-}
-
 /// Dispatch a JSON-RPC method call to the appropriate handler.
 #[expect(clippy::too_many_lines)]
 pub(crate) async fn dispatch(
@@ -108,15 +103,6 @@ pub(crate) async fn dispatch(
         {
             return Err(RpcError { code: -32602, message: "window must be a non-empty string".to_owned(), data: None });
         }
-        // These answer for the window's own document. Given a frame they would still answer
-        // for the page, and the caller would take that for the frame's.
-        if object.get("frame").is_some_and(|frame| !frame.is_null()) && is_page_level(method) {
-            return Err(RpcError {
-                code: -32602,
-                message: format!("{method} acts on the window's document and does not take 'frame'"),
-                data: None,
-            });
-        }
         if matches!(method, "wait" | "watch")
             && let Some(timeout) = object.get("timeout")
             && timeout.as_u64().is_none_or(|value| i32::try_from(value).is_err())
@@ -128,6 +114,11 @@ pub(crate) async fn dispatch(
             });
         }
     }
+
+    // The description of the protocol is what a method takes. A name it does not declare is
+    // refused rather than dropped: `url` given a frame would answer for the page, and the
+    // caller would take that for the frame's.
+    crate::methods::check_params(method, params).map_err(|message| RpcError { code: -32602, message, data: None })?;
 
     // Isolated CEF worlds cannot observe or monkey-patch the page's main-world
     // console/fetch/dialog APIs. Fail explicitly instead of returning empty data.
@@ -1458,7 +1449,8 @@ mod tests {
     #[tokio::test]
     async fn test_dispatch_storage_get_without_eval_fn() {
         let engine = EvalEngine::new();
-        let result = dispatch("storage.get", None, &engine, None, None, None, &Recorder::new()).await;
+        let params = json!({"key": "theme"});
+        let result = dispatch("storage.get", Some(&params), &engine, None, None, None, &Recorder::new()).await;
         let err = result.expect_err("dispatch returns Err");
         assert_eq!(err.code, -32603);
         assert!(err.message.contains("No webview"));
@@ -1467,7 +1459,8 @@ mod tests {
     #[tokio::test]
     async fn test_dispatch_storage_set_without_eval_fn() {
         let engine = EvalEngine::new();
-        let result = dispatch("storage.set", None, &engine, None, None, None, &Recorder::new()).await;
+        let params = json!({"key": "theme", "value": "dark"});
+        let result = dispatch("storage.set", Some(&params), &engine, None, None, None, &Recorder::new()).await;
         let err = result.expect_err("dispatch returns Err");
         assert_eq!(err.code, -32603);
         assert!(err.message.contains("No webview"));
@@ -1625,18 +1618,20 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn test_dispatch_screenshot_routes_to_bridge_regardless_of_params() {
-        // The bare `screenshot` JSON-RPC method always goes to the bridge
-        // (html-to-image, base64) — even if a caller mistakenly includes an
-        // `output_path` field, that is no longer a signal to dispatch to the
-        // native handler. The two surfaces are wholly separate methods.
+    async fn test_dispatch_screenshot_is_the_bridge_s_and_refuses_the_native_method_s_parameters() {
+        // The bare `screenshot` method always goes to the bridge. An `output_path` belongs
+        // to `screenshot_native`; it is refused here rather than dropped, so a caller who
+        // confused the two is told.
         let engine = EvalEngine::new();
-        for params in [json!({}), json!({"output_path": "/tmp/x.png"})] {
-            let result = dispatch("screenshot", Some(&params), &engine, None, None, None, &Recorder::new()).await;
-            let err = result.expect_err("dispatch returns Err");
-            assert_eq!(err.code, -32603);
-            assert!(err.message.contains("No webview"));
-        }
+        let result = dispatch("screenshot", Some(&json!({})), &engine, None, None, None, &Recorder::new()).await;
+        let err = result.expect_err("dispatch returns Err");
+        assert_eq!(err.code, -32603);
+        assert!(err.message.contains("No webview"));
+        let params = json!({"output_path": "/tmp/x.png"});
+        let err = dispatch("screenshot", Some(&params), &engine, None, None, None, &Recorder::new())
+            .await
+            .expect_err("a parameter of another method");
+        assert_eq!((err.code, err.message.as_str()), (-32602, "screenshot does not take 'output_path'"));
     }
 
     #[tokio::test]
