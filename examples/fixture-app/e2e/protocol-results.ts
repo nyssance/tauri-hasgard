@@ -16,9 +16,13 @@ const UNANSWERED: Record<string, string> =
       }
     : {}
 
+/** The last test of the run closes a window; without it the run stopped early or ran a part. */
+const ranToTheEnd = (answered: Set<string>): boolean => answered.has("window.close")
+
 /**
  * Every answer the application gives during the run is held to the protocol's description
  * by the client. The mismatches are collected rather than thrown, so one run names them all.
+ * A method that was never answered was held to nothing, so a whole run must answer each one.
  */
 export default function protocolResults(): () => void {
   const collected = process.env.TAURI_HASGARD_CHECK_RESULTS
@@ -32,10 +36,13 @@ export default function protocolResults(): () => void {
     const answered = new Set(lines(`${collected}.answered`))
     const never = Object.keys(description.methods).filter((method) => !answered.has(method))
     const unexplained = never.filter((method) => !(method in UNANSWERED))
-    console.log(`PROTOCOL-NEVER-ANSWERED ${unexplained.join(" ")}`)
     const mismatches = lines(collected)
     if (mismatches.length > 0) {
       throw new Error(`Answers that do not match protocol/methods.json:\n${mismatches.join("\n")}`)
+    }
+    // A run cut short by a failing test has not called everything; that failure is the one to read.
+    if (unexplained.length > 0 && process.env.HASGARD_NATIVE_STRESS !== "1" && ranToTheEnd(answered)) {
+      throw new Error(`Methods of protocol/methods.json this run never had answered: ${unexplained.join(" ")}`)
     }
   }
 }

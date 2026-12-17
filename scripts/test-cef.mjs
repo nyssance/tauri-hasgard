@@ -668,7 +668,7 @@ print(json.dumps(out))`,
     await probe("forms.dump")
     await evaluate("main", 'setTimeout(() => document.querySelector("#pc-b").append("x"), 150), null')
     await probe("watch", { timeout: 5000 })
-    await probe("video.status")
+    if (mac) await probe("video.status")
     await probe("storage.set", { key: "pc", value: "1" })
     await probe("storage.get", { key: "pc" })
     await probe("storage.list")
@@ -686,7 +686,7 @@ print(json.dumps(out))`,
     await probe("window.maximize")
     await probe("window.restore")
     await probe("window.close", {}, "second")
-    for (const line of probeErrors) console.log(`PROTOCOL-PROBE-ERROR ${line}`)
+    assert.deepEqual(probeErrors, [], "each of these methods must answer")
     pass("the rest of the protocol was called once")
   }
   // Exiting can destroy the initiating document before its IPC response arrives.
@@ -764,9 +764,29 @@ assert.equal(
 )
 pass("every answer matches the protocol description")
 {
+  // Methods this run cannot have answered, each with the reason. A method that was never
+  // answered was held to nothing, so every other one must have been.
+  const unanswered = {
+    "video.start": "recording is exercised by the Wry suite; CEF has no path of its own for it",
+    "video.stop": "recording is exercised by the Wry suite; CEF has no path of its own for it",
+    "dialog.list": "JavaScript dialogs are not implemented on CEF; see docs/cef.md",
+    "dialog.handle": "JavaScript dialogs are not implemented on CEF; see docs/cef.md",
+    "dialog.clear": "JavaScript dialogs are not implemented on CEF; see docs/cef.md",
+    ...(mac
+      ? {}
+      : {
+          screenshot_native: "native capture is macOS-only",
+          "video.status": "native compositor recording is macOS-only"
+        })
+  }
   const described = Object.keys(JSON.parse(readFileSync(join(root, "protocol/methods.json"), "utf8")).methods)
   const answered = new Set(readFileSync(`${mismatches}.answered`, "utf8").trim().split("\n"))
-  console.log(`PROTOCOL-NEVER-ANSWERED ${described.filter((method) => !answered.has(method)).join(" ")}`)
+  assert.deepEqual(
+    described.filter((method) => !answered.has(method) && !(method in unanswered)),
+    [],
+    "every method of protocol/methods.json must be answered once"
+  )
+  pass("every method of the protocol was answered")
 }
 assert.ok(exited, "fixture process must exit")
 // A named pipe has no file to leave behind.
