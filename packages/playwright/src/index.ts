@@ -3,6 +3,8 @@ export { createHasgardExpect } from "./expect.js"
 export { createHasgardTest } from "./fixture.js"
 export { HasgardProcess } from "./process-manager.js"
 export { HasgardRpcClient, HasgardRpcError } from "./rpc-client.js"
+// What `HasgardRpcClient.call` takes and the application answers, method by method.
+export type { MethodName, Methods } from "./protocol-methods.js"
 export type {
   BoundingBox,
   ClickOptions,
