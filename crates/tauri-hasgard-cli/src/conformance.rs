@@ -293,6 +293,7 @@ fn listed(table: &[(&str, &str, &str)], owner: &str, name: &str) -> bool {
 }
 
 #[tokio::test]
+#[expect(clippy::too_many_lines, reason = "one walk over every command, kept in one place")]
 async fn every_option_reaches_the_application_and_every_parameter_has_an_option() {
     let mut root = <super::Cli as clap::CommandFactory>::command();
     root.build();
