@@ -109,6 +109,8 @@ fn baselines(path: &str) -> Option<Vec<Vec<&'static str>>> {
     Some(match path {
         "wait" => vec![vec!["#a"], vec!["--expression", "true"], vec!["--url", "**/alpha"], vec!["--load", "load"]],
         "scroll" => vec![vec!["down"]],
+        // The command reads the files it is given.
+        "drop" => vec![vec!["#a", "--file", Box::leak(temp("a.json").into_boxed_str())]],
         "query" => vec![vec!["alpha", "--by", "text"], vec!["button", "--by", "role"]],
         "downloads set-directory" => vec![vec!["/"], vec!["--reset"]],
         "press" => vec![vec!["Enter"], vec!["Enter", "--wait-for", "1"]],
@@ -125,8 +127,6 @@ const LOCAL: &[(&str, &str, &str)] = &[
     ("*", "socket", "which application to connect to"),
     ("windows", "window", "lists every window"),
     ("screenshot", "path", "where the command saves the image it is answered with"),
-    ("snapshot", "save", "where the command writes the snapshot it is answered with"),
-    ("record stop", "output", "where the command writes the recording it is answered with"),
     ("event listen", "window", "the record of events is the application's; only `emit` is narrowed to a window"),
     ("event unlisten", "window", "the record of events is the application's; only `emit` is narrowed to a window"),
     ("event list", "window", "the record of events is the application's; only `emit` is narrowed to a window"),
@@ -141,6 +141,10 @@ const LOCAL: &[(&str, &str, &str)] = &[
     ("assert count", "expected", "compared with the count the application answers"),
     ("assert url", "expected", "compared with the address the application answers"),
 ];
+
+/// Arguments that name a file the command itself writes. They are not varied: the test
+/// would write wherever the value points.
+const WRITES: &[(&str, &str)] = &[("snapshot", "save"), ("record stop", "output")];
 
 /// Parameters of the protocol no command sends, each with the reason. `*` stands for
 /// every method, or for every parameter of one.
@@ -212,7 +216,9 @@ fn required_line(leaf: &Leaf, arguments: &[&clap::Arg]) -> Vec<String> {
                 _ => argument.is_positional() && argument.get_index() == Some(positionals.len() + 1),
             })
             .unwrap_or_else(|| panic!("`{}` misses {first}, which is none of its arguments", line.join(" ")));
-        let values = candidates(argument);
+        // A file the command writes goes where a test may write.
+        let writes = WRITES.iter().any(|(command, name)| *command == leaf.path.join(" ") && *name == argument.get_id());
+        let values = if writes { vec![temp("written")] } else { candidates(argument) };
         let fits = |value: &String| {
             let mut tried = line.clone();
             if !argument.is_positional() {
@@ -313,6 +319,9 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
             .get_arguments()
             .filter(|argument| !matches!(argument.get_id().as_str(), "help" | "version"))
             .collect();
+        let writes = |argument: &&clap::Arg| {
+            WRITES.iter().any(|(command, name)| *command == path && *name == argument.get_id().as_str())
+        };
         let starts: Vec<Vec<String>> = match baselines(&path) {
             Some(lines) => lines
                 .into_iter()
@@ -344,7 +353,7 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
                 }
             }
             asked.push((base.clone(), plain.clone()));
-            for argument in &arguments {
+            for argument in arguments.iter().filter(|argument| !writes(argument)) {
                 let values = if takes_value(argument) { candidates(argument) } else { vec![String::new()] };
                 for value in values {
                     let Some(line) = varied(leaf, base, argument, &value) else { continue };
@@ -367,7 +376,7 @@ async fn every_option_reaches_the_application_and_every_parameter_has_an_option(
                 }
             }
         }
-        for argument in &arguments {
+        for argument in arguments.iter().filter(|argument| !writes(argument)) {
             let name = argument.get_id().as_str();
             // `--frame` is refused outright by the commands that have no document to scope.
             if name == "frame" && !accepted.contains(name) {
