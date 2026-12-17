@@ -49,6 +49,7 @@ const app = new HasgardProcess()
 // The client holds every answer to the protocol's description and collects what does not match.
 const mismatches = join(artifacts, "protocol-mismatches.txt")
 rmSync(mismatches, { force: true })
+rmSync(`${mismatches}.answered`, { force: true })
 process.env.TAURI_HASGARD_CHECK_RESULTS = mismatches
 const client = new HasgardRpcClient(socketPath)
 const rpc = (method, params = {}, window) => client.call(method, { ...params, ...(window ? { window } : {}) })
@@ -704,6 +705,11 @@ assert.equal(
   "answers must match protocol/methods.json"
 )
 pass("every answer matches the protocol description")
+{
+  const described = Object.keys(JSON.parse(readFileSync(join(root, "protocol/methods.json"), "utf8")).methods)
+  const answered = new Set(readFileSync(`${mismatches}.answered`, "utf8").trim().split("\n"))
+  console.log(`PROTOCOL-NEVER-ANSWERED ${described.filter((method) => !answered.has(method)).join(" ")}`)
+}
 assert.ok(exited, "fixture process must exit")
 // A named pipe has no file to leave behind.
 if (mac) assert.equal(existsSync(socketPath), false)
