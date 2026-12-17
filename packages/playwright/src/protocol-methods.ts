@@ -357,7 +357,7 @@ export interface Methods {
       /** The command's name. */
       command: string
       /** The command's arguments, an object. */
-      args?: JsonValue
+      args?: JsonValue | null
     }
     result: JsonValue
   }
@@ -377,13 +377,13 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Only elements a person can operate. */
-      interactive?: boolean
+      interactive?: boolean | null
       /** Start from the first element matching this CSS selector. */
-      selector?: string
+      selector?: string | null
       /** Deepest level to include, from 0. Defaults to 255. */
-      depth?: number
+      depth?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Snapshot
   }
@@ -393,15 +393,15 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Only elements a person can operate. */
-      interactive?: boolean
+      interactive?: boolean | null
       /** Start from the first element matching this CSS selector. */
-      selector?: string
+      selector?: string | null
       /** Deepest level to include, from 0. Defaults to 255. */
-      depth?: number
+      depth?: number | null
       /** Compare against this snapshot instead of the stored one. */
-      reference?: Snapshot
+      reference?: Snapshot | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: SnapshotDiff
   }
@@ -415,11 +415,11 @@ export interface Methods {
       /** The text, selector or role to find. */
       value: string
       /** Case-sensitive equality instead of a case-insensitive substring. */
-      exact?: boolean
+      exact?: boolean | null
       /** With `by: role`, the accessible name: a string or a pattern. */
-      name?: string | Pattern
+      name?: string | Pattern | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Snapshot
   }
@@ -429,13 +429,13 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** The references to narrow. */
-      refs?: string[]
+      refs?: string[] | null
       /** Keep elements whose text matches. */
-      hasText?: string
+      hasText?: string | null
       /** Drop elements whose text matches. */
-      hasNotText?: string
+      hasNotText?: string | null
       /** Whole-string match instead of a substring. */
-      exact?: boolean
+      exact?: boolean | null
     }
     result: Snapshot
   }
@@ -445,17 +445,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: string
   }
@@ -465,17 +465,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: string
   }
@@ -485,17 +485,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: string
   }
@@ -505,17 +505,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: { [key: string]: string }
   }
@@ -525,17 +525,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: BoundingBox
   }
@@ -545,9 +545,9 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A CSS selector for one form. */
-      selector?: string
+      selector?: string | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: FormsDump
   }
@@ -557,17 +557,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: {
       visible: boolean
@@ -581,7 +581,7 @@ export interface Methods {
       /** A CSS selector. */
       selector: string
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: {
       count: number
@@ -593,17 +593,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: {
       checked: boolean
@@ -615,17 +615,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: {
       disabled: boolean
@@ -637,25 +637,25 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Defaults to `left`. */
-      button?: "left" | "middle" | "right"
+      button?: "left" | "middle" | "right" | null
       /** Presses in one gesture; 2 also raises `dblclick`. */
-      clickCount?: number
+      clickCount?: number | null
       /** Modifiers held for the gesture. */
-      modifiers?: ("Alt" | "Control" | "Meta" | "Shift")[]
+      modifiers?: ("Alt" | "Control" | "Meta" | "Shift")[] | null
       /** Where inside the element to press, from its top-left corner. */
-      position?: Point
+      position?: Point | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -665,23 +665,23 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Defaults to `left`. */
-      button?: "left" | "middle" | "right"
+      button?: "left" | "middle" | "right" | null
       /** Modifiers held for the gesture. */
-      modifiers?: ("Alt" | "Control" | "Meta" | "Shift")[]
+      modifiers?: ("Alt" | "Control" | "Meta" | "Shift")[] | null
       /** Where inside the element to press, from its top-left corner. */
-      position?: Point
+      position?: Point | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -691,17 +691,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -711,17 +711,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -731,17 +731,17 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -753,17 +753,17 @@ export interface Methods {
       /** The new value; an empty string clears the control. */
       value: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -775,17 +775,17 @@ export interface Methods {
       /** The characters to type. */
       text: string
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -795,19 +795,19 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** The state to reach. Defaults to checked. */
-      checked?: boolean
+      checked?: boolean | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -817,21 +817,21 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** One option. */
-      value?: string
+      value?: string | null
       /** Several, for a `<select multiple>`; an empty list clears it. */
-      values?: string[]
+      values?: string[] | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -841,21 +841,21 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Defaults to `down`. */
-      direction?: "up" | "down" | "left" | "right" | "top" | "bottom"
+      direction?: "up" | "down" | "left" | "right" | "top" | "bottom" | null
       /** Pixels. Defaults to 300. */
-      amount?: number
+      amount?: number | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -865,23 +865,23 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** What to drag. Without it the call's own target is dragged. */
-      source?: ElementTarget
+      source?: ElementTarget | null
       /** Where to drop it. */
-      target?: ElementTarget
+      target?: ElementTarget | null
       /** How far to drag, instead of a `target`. */
-      offset?: Point
+      offset?: Point | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -893,11 +893,11 @@ export interface Methods {
       /** A key, with modifiers joined by `+`: `Enter`, `Control+A`. */
       key: string
       /** What confirms the press. Defaults to `webview`. */
-      completion?: "webview" | "native"
+      completion?: "webview" | "native" | null
       /** A JavaScript expression that must become truthy afterwards. */
-      waitFor?: string
+      waitFor?: string | null
       /** Milliseconds for `waitFor`, at most 10000. */
-      timeout?: number
+      timeout?: number | null
     }
     result: Ok
   }
@@ -907,21 +907,21 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Horizontal distance in pixels. */
-      deltaX?: number
+      deltaX?: number | null
       /** Vertical distance in pixels. */
-      deltaY?: number
+      deltaY?: number | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: {
       ok: boolean
@@ -934,19 +934,19 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** The files; an empty list clears the input. */
-      files?: File[]
+      files?: File[] | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: {
       ok: boolean
@@ -959,19 +959,19 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** The files to drop. */
-      files?: File[]
+      files?: File[] | null
       /** A reference from the last `snapshot`, `query` or `filter`. */
-      ref?: string
+      ref?: string | null
       /** A CSS selector; the first match unless `index` is given. */
-      selector?: string
+      selector?: string | null
       /** Which match of `selector`, from 0; negative counts from the end. */
-      index?: number
+      index?: number | null
       /** Viewport x of a point target, with `y`. */
-      x?: number
+      x?: number | null
       /** Viewport y of a point target, with `x`. */
-      y?: number
+      y?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: Ok
   }
@@ -981,23 +981,23 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Wait for an element matching this CSS selector. */
-      selector?: string
+      selector?: string | null
       /** Wait on a referenced element. */
-      ref?: string
+      ref?: string | null
       /** Wait for the element to leave instead. */
-      gone?: boolean
+      gone?: boolean | null
       /** Wait for this JavaScript expression to be truthy. */
-      expression?: string
+      expression?: string | null
       /** Milliseconds between evaluations of `expression`. Defaults to 50. */
-      poll?: number
+      poll?: number | null
       /** Wait for the address to match a glob or pattern. */
-      url?: string | Pattern
+      url?: string | Pattern | null
       /** Wait for this load state. */
-      load?: "load" | "domcontentloaded"
+      load?: "load" | "domcontentloaded" | null
       /** Milliseconds. Defaults to 10000. */
-      timeout?: number
+      timeout?: number | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: {
       found: boolean
@@ -1012,15 +1012,15 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Watch only inside this element. */
-      selector?: string
+      selector?: string | null
       /** Milliseconds. Defaults to 10000. */
-      timeout?: number
+      timeout?: number | null
       /** Milliseconds without a change that count as settled. Defaults to 300. */
-      stable?: number
+      stable?: number | null
       /** Fail if nothing changed at all. */
-      requireMutation?: boolean
+      requireMutation?: boolean | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: WatchChanges
   }
@@ -1096,9 +1096,9 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Capture only this element. */
-      selector?: string
+      selector?: string | null
       /** Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. */
-      frame?: Frame
+      frame?: Frame | null
     }
     result: string
   }
@@ -1110,9 +1110,9 @@ export interface Methods {
       /** An absolute path ending in `.png`, in an existing directory. */
       output_path: string
       /** Capture this operating-system window, native children included. */
-      window_id?: number
+      window_id?: number | null
       /** Only `png`. */
-      format?: "png"
+      format?: "png" | null
     }
     result: NativeScreenshot
   }
@@ -1138,9 +1138,9 @@ export interface Methods {
       /** An absolute path ending in `.mp4` that does not exist yet. */
       output_path: string
       /** 1 to 10. Defaults to 5. */
-      fps?: number
+      fps?: number | null
       /** 100 to 60000. Defaults to 60000. */
-      max_duration_ms?: number
+      max_duration_ms?: number | null
     }
     result: {
       status: string
@@ -1182,13 +1182,13 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Only this level: `log`, `info`, `warn` or `error`. */
-      level?: string
+      level?: string | null
       /** Only entries after this timestamp, in milliseconds since the epoch. */
-      since?: number
+      since?: number | null
       /** Only entries after this id. */
-      sinceId?: number
+      sinceId?: number | null
       /** Only the last so many. */
-      last?: number
+      last?: number | null
     }
     result: ConsoleLogEntry[]
   }
@@ -1206,13 +1206,13 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Only addresses containing this text. */
-      filter?: string
+      filter?: string | null
       /** Only requests that failed or answered 400 and above. */
-      failedOnly?: boolean
+      failedOnly?: boolean | null
       /** Only entries after this id. */
-      sinceId?: number
+      sinceId?: number | null
       /** Only the last so many. */
-      last?: number
+      last?: number | null
     }
     result: NetworkRequestEntry[]
   }
@@ -1232,17 +1232,17 @@ export interface Methods {
       /** A glob against the full address: `*` within a segment, `**` across them. */
       pattern: string
       /** Defaults to `fulfill`. */
-      action?: "fulfill" | "abort"
+      action?: "fulfill" | "abort" | null
       /** The response status, 100 to 599. Defaults to 200. */
-      status?: number
+      status?: number | null
       /** The response body. */
-      body?: string
+      body?: string | null
       /** Defaults to `text/plain`. */
-      contentType?: string
+      contentType?: string | null
       /** Only this HTTP method. */
-      method?: string
+      method?: string | null
       /** Stop matching after this many requests. */
-      times?: number
+      times?: number | null
     }
     result: {
       id: number
@@ -1284,7 +1284,7 @@ export interface Methods {
       /** The answer. */
       action: "accept" | "dismiss"
       /** What an accepted `prompt` returns. */
-      promptText?: string
+      promptText?: string | null
     }
     result: DialogPolicy
   }
@@ -1304,9 +1304,9 @@ export interface Methods {
       /** `manual` leaves the dialogs on screen. */
       action: "accept" | "dismiss" | "manual"
       /** What an accepted open or save dialog returns. */
-      paths?: string[]
+      paths?: string[] | null
       /** The label an accepted message dialog returns. */
-      button?: string
+      button?: string | null
     }
     result: NativeDialogPolicy
   }
@@ -1334,7 +1334,7 @@ export interface Methods {
       /** The key. */
       key: string
       /** `sessionStorage` instead of `localStorage`. */
-      session?: boolean
+      session?: boolean | null
     }
     result: {
       found: boolean
@@ -1351,7 +1351,7 @@ export interface Methods {
       /** The value. */
       value: string
       /** `sessionStorage` instead of `localStorage`. */
-      session?: boolean
+      session?: boolean | null
     }
     result: Ok
   }
@@ -1361,7 +1361,7 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** `sessionStorage` instead of `localStorage`. */
-      session?: boolean
+      session?: boolean | null
     }
     result: StorageListing
   }
@@ -1371,7 +1371,7 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** `sessionStorage` instead of `localStorage`. */
-      session?: boolean
+      session?: boolean | null
     }
     result: Cleared
   }
@@ -1381,9 +1381,9 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Only the cookies a request to this address would carry. */
-      url?: string
+      url?: string | null
       /** Only cookies of this name. */
-      name?: string
+      name?: string | null
     }
     result: Cookie[]
   }
@@ -1397,19 +1397,19 @@ export interface Methods {
       /** Its value. */
       value: string
       /** Supplies the domain, the path `/` and `secure` for https. */
-      url?: string
+      url?: string | null
       /** Required without `url`. */
-      domain?: string
+      domain?: string | null
       /** Defaults to `/`. */
-      path?: string
+      path?: string | null
       /** Seconds since the Unix epoch. A session cookie without it. */
-      expires?: number
+      expires?: number | null
       /** Hidden from page script. */
-      httpOnly?: boolean
+      httpOnly?: boolean | null
       /** Sent over https only. */
-      secure?: boolean
+      secure?: boolean | null
       /** The cross-site policy. */
-      sameSite?: CookieSameSite
+      sameSite?: CookieSameSite | null
     }
     result: Cookie
   }
@@ -1419,11 +1419,11 @@ export interface Methods {
       /** The webview's label. Defaults to `main`. */
       window?: string
       /** Only the cookies a request to this address would carry. */
-      url?: string
+      url?: string | null
       /** Only cookies of this name. */
-      name?: string
+      name?: string | null
       /** Only cookies of this domain. */
-      domain?: string
+      domain?: string | null
     }
     result: {
       removed: number
@@ -1459,7 +1459,7 @@ export interface Methods {
       /** The event's name. */
       event: string
       /** The event's payload. Defaults to `null`. */
-      payload?: JsonValue
+      payload?: JsonValue | null
     }
     result: {
       emitted: string
@@ -1495,9 +1495,9 @@ export interface Methods {
       /** Narrows the call to one window where the method has a use for it. */
       window?: string
       /** Only this event. */
-      event?: string
+      event?: string | null
       /** Only events after this id. */
-      sinceId?: number
+      sinceId?: number | null
     }
     result: {
       events: RecordedEvent[]
@@ -1530,13 +1530,13 @@ export interface Methods {
       /** Narrows the call to one window where the method has a use for it. */
       window?: string
       /** Ids already given; any other ended download answers. Needs `session`. */
-      except?: number[]
+      except?: number[] | null
       /** The run of the application the `except` ids came from. */
-      session?: number
+      session?: number | null
       /** Wait for a download started after this id. */
-      sinceId?: number
+      sinceId?: number | null
       /** Milliseconds, at most 600000. Defaults to 10000. */
-      timeout?: number
+      timeout?: number | null
     }
     result: {
       id: number
@@ -1554,7 +1554,7 @@ export interface Methods {
       /** Narrows the call to one window where the method has a use for it. */
       window?: string
       /** An absolute directory; `null` or absent restores the default. */
-      path?: string
+      path?: string | null
     }
     result: {
       directory: string | null

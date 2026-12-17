@@ -3,6 +3,7 @@ import { basename, resolve } from "node:path"
 
 import { pollDelay, sleep } from "./poll.js"
 import { MAX_REQUEST_BYTES } from "./protocol-limits.js"
+import type { Methods } from "./protocol-methods.js"
 import type { HasgardRpcClient } from "./rpc-client.js"
 import { HasgardRpcError } from "./rpc-client.js"
 import type {
@@ -94,8 +95,8 @@ export const byRef = (ref: string): HasgardTarget => ({ ref })
 export const bySelector = (selector: string): HasgardTarget => ({ selector })
 export const byPoint = (x: number, y: number): HasgardTarget => ({ x, y })
 
-function withWindow(window: string, params?: Record<string, JsonValue>): Record<string, JsonValue> {
-  return params ? { ...params, window } : { window }
+function withWindow<P extends object>(window: string, params?: P): P & { window: string } {
+  return { ...(params as P), window }
 }
 
 /**
@@ -423,9 +424,10 @@ export class HasgardApplication {
    * window delivers it to that window only; otherwise every listener hears it.
    */
   async emit(event: string, payload: JsonValue = null, options: { window?: string } = {}): Promise<void> {
-    const params: Record<string, JsonValue> = { event, payload }
-    if (options.window !== undefined) params.window = options.window
-    await this.rpc.call("event.emit", params)
+    await this.rpc.call(
+      "event.emit",
+      options.window === undefined ? { event, payload } : { event, payload, window: options.window }
+    )
   }
 
   /** The Tauri events the application emits: record them, then read what was recorded. */
@@ -804,7 +806,7 @@ export class HasgardWindow {
   }
 
   async press(key: string, options?: PressOptions): Promise<void> {
-    const params: Record<string, JsonValue> = { key }
+    const params: Methods["press"]["params"] = { key }
     if (options) {
       if (options.completion !== undefined) params.completion = options.completion
       if (options.waitFor !== undefined) params.waitFor = options.waitFor
@@ -948,18 +950,18 @@ export class HasgardWindow {
   }
 
   async evaluate<T>(script: string): Promise<T> {
-    return this.rpc.call<T>("eval", withWindow(this.label, { script }))
+    return (await this.rpc.call("eval", withWindow(this.label, { script }))) as T
   }
 
   async invoke<T>(command: string, args: Record<string, JsonValue>): Promise<T> {
-    return this.rpc.call<T>("ipc", withWindow(this.label, { command, args }))
+    return (await this.rpc.call("ipc", withWindow(this.label, { command, args }))) as T
   }
 
   async screenshot(selector?: string, options: { frame?: string[] } = {}): Promise<Buffer> {
-    const params: Record<string, JsonValue> = {}
+    const params: Methods["screenshot"]["params"] = {}
     if (selector) params.selector = selector
     if (options.frame) params.frame = options.frame
-    const dataUrl = await this.rpc.call<string>("screenshot", withWindow(this.label, params))
+    const dataUrl = expectString(await this.rpc.call("screenshot", withWindow(this.label, params)), "screenshot result")
     const prefix = "data:image/png;base64,"
     if (!dataUrl.startsWith(prefix)) throw new Error("screenshot result is not a PNG data URL")
     return Buffer.from(dataUrl.slice(prefix.length), "base64")
@@ -1193,8 +1195,12 @@ export class HasgardWindow {
     return self.nativeId
   }
 
+  /**
+   * Sends this window a request as given. Nothing here checks it against the protocol's
+   * description; the application does, and refuses a parameter the method does not take.
+   */
   async call<T>(method: string, params?: Record<string, JsonValue>): Promise<T> {
-    return this.rpc.call<T>(method, withWindow(this.label, params))
+    return this.rpc.send<T>(method, withWindow(this.label, params))
   }
 
   async runExclusive<T>(operation: () => Promise<T>): Promise<T> {

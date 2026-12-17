@@ -205,7 +205,7 @@ export function typescript(description, banner) {
     for (const entry of method.params) {
       out.push(
         `      /** ${entry.doc} */`,
-        `      ${entry.name}${entry.optional ? "?" : ""}: ${tsType(entry.type, "      ")}`
+        `      ${entry.name}${entry.optional ? "?" : ""}: ${tsType(entry.type, "      ")}${entry.optional ? " | null" : ""}`
       )
     }
     if (method.open) out.push("      [key: string]: JsonValue | undefined")

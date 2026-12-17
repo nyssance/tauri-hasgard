@@ -6,7 +6,7 @@ import { HasgardApplication, HasgardWindow } from "./window.js"
 
 test("waitForWindow does not return an about:blank or loading webview", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   let stateCall = 0
   call.mockImplementation(async (method) => {
     if (method === "windows.list") {
@@ -42,7 +42,7 @@ test("waitForWindow does not return an about:blank or loading webview", async ()
 
 test("waitForWindowReady polls the current document instead of installing one long wait", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   let countCall = 0
   call.mockImplementation(async (method) => {
     if (method === "windows.list") {
@@ -90,7 +90,7 @@ test("window readiness retries only the explicit handshake-pending error", async
   const denied = new HasgardRpcError(-32603, "access denied", undefined)
   let attempts = 0
   let failure: Error = pending
-  vi.spyOn(rpc, "call").mockImplementation(async (method) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method) => {
     if (method === "windows.list") return { windows: [{ label: "main", url: "tauri://localhost/", title: "App" }] }
     if (method === "state") {
       attempts++
@@ -117,7 +117,7 @@ test("window readiness retries only the explicit handshake-pending error", async
 
 test("role locator matches in the page and sends the resolved ref to the requested window", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   call.mockImplementation(async (method) => {
     if (method === "query") {
       return { elements: [{ ref: "e2", role: "button", depth: 1, name: "Save" }] }
@@ -145,7 +145,7 @@ test("role locator matches in the page and sends the resolved ref to the request
 
 test("role locator sends a regular expression name as its source and flags", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ elements: [] })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ elements: [] })
 
   await new HasgardWindow(rpc, "main").getByRole("button", { name: /^save$/i }).count()
 
@@ -159,7 +159,7 @@ test("role locator sends a regular expression name as its source and flags", asy
 
 test("role locator rejects ambiguous matches instead of choosing one", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({
+  vi.spyOn(rpc, "send").mockResolvedValue({
     elements: [
       { ref: "e1", role: "button", depth: 1, name: "Save draft" },
       { ref: "e2", role: "button", depth: 1, name: "Save copy" }
@@ -174,7 +174,7 @@ test("role locator rejects ambiguous matches instead of choosing one", async () 
 
 test("selector count validates the bridge object shape", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ count: 80 })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ count: 80 })
   const window = new HasgardWindow(rpc, "main")
 
   await expect(window.locator("[data-turn]").count()).resolves.toBe(80)
@@ -186,7 +186,7 @@ test("selector count validates the bridge object shape", async () => {
 
 test("storage.get reports a missing key as null instead of an empty string", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ found: false })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ found: false })
   const window = new HasgardWindow(rpc, "main")
 
   await expect(window.storage.get("token")).resolves.toBeNull()
@@ -198,7 +198,7 @@ test("storage.get reports a missing key as null instead of an empty string", asy
 
 test("storage routes sessionStorage through the session flag", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ found: true, value: "abc" })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ found: true, value: "abc" })
   const window = new HasgardWindow(rpc, "main")
 
   await expect(window.storage.get("token", { session: true })).resolves.toBe("abc")
@@ -211,7 +211,7 @@ test("storage routes sessionStorage through the session flag", async () => {
 
 test("getAttribute distinguishes an absent attribute from an empty one", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({ disabled: "", id: "save" })
+  vi.spyOn(rpc, "send").mockResolvedValue({ disabled: "", id: "save" })
   const locator = new HasgardWindow(rpc, "main").locator("#save")
 
   await expect(locator.getAttribute("disabled")).resolves.toBe("")
@@ -221,7 +221,7 @@ test("getAttribute distinguishes an absent attribute from an empty one", async (
 test("dragTo resolves source and destination inside one window lock", async () => {
   const rpc = new HasgardRpcClient("/unused")
   const methods: string[] = []
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   call.mockImplementation(async (method, params) => {
     methods.push(method)
     if (method === "query") {
@@ -252,7 +252,7 @@ test("dragTo resolves source and destination inside one window lock", async () =
 
 test("dragTo sends each end in its own frame", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ ok: true })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ ok: true })
   const window = new HasgardWindow(rpc, "main")
 
   // A selector locator resolves in the bridge, so the call carries the frame or acts on the page.
@@ -275,7 +275,7 @@ test("dragTo refuses locators from two different windows", async () => {
 
 test("diff parses added, removed, and changed elements", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({
+  vi.spyOn(rpc, "send").mockResolvedValue({
     added: [{ ref: "e3", role: "alert", depth: 2, name: "Saved" }],
     removed: [],
     changed: [
@@ -298,7 +298,7 @@ test("diff parses added, removed, and changed elements", async () => {
 
 test("consoleLogs rejects a malformed bridge entry instead of yielding a partial one", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue([{ id: 1, timestamp: 2, level: "warn", args: [], source: null }, { id: 2 }])
+  vi.spyOn(rpc, "send").mockResolvedValue([{ id: 1, timestamp: 2, level: "warn", args: [], source: null }, { id: 2 }])
 
   await expect(new HasgardWindow(rpc, "main").consoleLogs()).rejects.toThrow(
     "console.getLogs[1].timestamp must be a number"
@@ -307,7 +307,7 @@ test("consoleLogs rejects a malformed bridge entry instead of yielding a partial
 
 test("watch maps millisecond options onto the bridge parameter names", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({
     added: [{ tag: "li", text: "New row" }],
     removed: [],
     modified: [],
@@ -331,7 +331,7 @@ test("watch maps millisecond options onto the bridge parameter names", async () 
 
 test("screenshotNative captures the webview itself when no window id is given", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({
     output_path: "/tmp/shot.png",
     window_id: 43,
     width: 1600,
@@ -353,7 +353,7 @@ test("screenshotNative captures the webview itself when no window id is given", 
 
 test("heapSnapshot routes to the window and validates the format", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ output_path: "/tmp/heap.json", byte_size: 42, format: "jsc" })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ output_path: "/tmp/heap.json", byte_size: 42, format: "jsc" })
 
   await expect(new HasgardWindow(rpc, "settings").heapSnapshot("/tmp/heap.json")).resolves.toEqual({
     outputPath: "/tmp/heap.json",
@@ -368,7 +368,7 @@ test("heapSnapshot routes to the window and validates the format", async () => {
 
 test("an explicit windowId skips the lookup entirely", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({
     output_path: "/tmp/x.png",
     window_id: 7,
     width: 1,
@@ -387,7 +387,7 @@ test("an explicit windowId skips the lookup entirely", async () => {
 
 test("recorder.stop returns the recorded actions with their extra params", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({
+  vi.spyOn(rpc, "send").mockResolvedValue({
     entries: [{ action: "click", timestamp: 120, ref: "e3" }],
     count: 1
   })
@@ -400,7 +400,7 @@ test("recorder.stop returns the recorded actions with their extra params", async
 
 test("getByText resolves through the query op, not through a snapshot name", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   call.mockImplementation(async (method) => {
     if (method === "query") {
       return { elements: [{ ref: "e9", role: "button", depth: 2, name: "Save" }] }
@@ -418,7 +418,7 @@ test("getByText resolves through the query op, not through a snapshot name", asy
 
 test("each getBy helper selects its own dimension", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ elements: [] })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ elements: [] })
   const window = new HasgardWindow(rpc, "main")
 
   await window.getByLabel("Email").count()
@@ -438,7 +438,7 @@ test("each getBy helper selects its own dimension", async () => {
 
 test("exact is forwarded only when set, and getByTestId never sends it", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ elements: [] })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ elements: [] })
   const window = new HasgardWindow(rpc, "main")
 
   await window.getByText("Save", { exact: true }).count()
@@ -452,7 +452,7 @@ test("exact is forwarded only when set, and getByTestId never sends it", async (
 
 test("an ambiguous text locator refuses to pick one, and nth narrows it", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   call.mockImplementation(async (method) => {
     if (method === "query") {
       return {
@@ -475,7 +475,7 @@ test("an ambiguous text locator refuses to pick one, and nth narrows it", async 
 
 test("waitForFunction returns the predicate's own value and forwards the poll interval", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ found: true, value: 42 })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ found: true, value: 42 })
 
   const value = await new HasgardWindow(rpc, "main").waitForFunction<number>("window.rows.length", {
     timeoutMs: 3_000,
@@ -493,7 +493,7 @@ test("waitForFunction returns the predicate's own value and forwards the poll in
 
 test("nativeDialogs sets the policy for native dialogs and lists what was answered", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const window = new HasgardWindow(rpc, "main")
 
   call.mockResolvedValueOnce({ action: "accept", paths: ["/tmp/a.csv"], button: null })
@@ -532,7 +532,7 @@ test("nativeDialogs sets the policy for native dialogs and lists what was answer
 
 test("events are emitted to the application and read back from what it emitted", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const application = new HasgardApplication(rpc)
   const recorded = { id: 3, timestamp: 9, event: "saved", payload: { id: 7 } }
 
@@ -557,7 +557,7 @@ test("events are emitted to the application and read back from what it emitted",
 
 test("downloads are waited for and listed as the application reported them", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const application = new HasgardApplication(rpc)
   const download = {
     id: 4,
@@ -585,7 +585,7 @@ test("downloads are waited for and listed as the application reported them", asy
 
 test("each finished download answers one waitForDownload, in one run of the application", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const application = new HasgardApplication(rpc)
   const file = (id: number, window = "main") => ({
     id,
@@ -632,7 +632,7 @@ test("each finished download answers one waitForDownload, in one run of the appl
 
 test("each event answers one waitForEvent", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const application = new HasgardApplication(rpc)
   const first = { id: 4, timestamp: 1, event: "saved", payload: null }
   const second = { id: 6, timestamp: 2, event: "saved", payload: null }
@@ -655,7 +655,7 @@ test("two waitForEvent calls at once are answered with different events", async 
     { id: 1, timestamp: 1, event: "saved", payload: "first" },
     { id: 2, timestamp: 2, event: "saved", payload: "second" }
   ]
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     if (method === "event.listen") return { listening: ["saved"] }
     const { sinceId } = params as { sinceId: number }
     return { events: recorded.filter((event) => event.id > sinceId), listening: ["saved"] }
@@ -669,7 +669,7 @@ test("two waitForEvent calls at once are answered with different events", async 
 
 test("clipboard methods read and write the system clipboard's text", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const application = new HasgardApplication(rpc)
 
   call.mockResolvedValueOnce({ written: true })
@@ -695,7 +695,7 @@ test("cookie methods use the cookie store and parse what it holds", async () => 
     secure: true,
     sameSite: "Lax"
   }
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const window = new HasgardWindow(rpc, "main")
 
   call.mockResolvedValueOnce(stored)
@@ -736,7 +736,7 @@ test("native window methods call window.* and parse the reported state", async (
     maximized: false,
     fullscreen: false
   }
-  const call = vi.spyOn(rpc, "call").mockResolvedValue(state)
+  const call = vi.spyOn(rpc, "send").mockResolvedValue(state)
   const window = new HasgardWindow(rpc, "main")
 
   expect(await window.nativeState()).toEqual(state)
@@ -761,7 +761,7 @@ test("waitFor visible and hidden follow what a user sees, not only the document"
     count: [{ count: 0 }, { count: 1 }, { count: 1 }, { count: 1 }, { count: 0 }],
     visible: [{ visible: false }, { visible: true }, { visible: true }]
   }
-  vi.spyOn(rpc, "call").mockImplementation(async (method) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method) => {
     const next = answers[method]?.shift()
     if (next === undefined) throw new Error(`Unexpected ${method}`)
     return next
@@ -778,7 +778,7 @@ test("waitFor visible and hidden follow what a user sees, not only the document"
 
 test("waitForURL sends a glob as is and a RegExp as its source and flags", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ found: true, url: "app://x/home", readyState: "complete" })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ found: true, url: "app://x/home", readyState: "complete" })
   const window = new HasgardWindow(rpc, "main")
 
   await window.waitForURL("**/home", { waitUntil: "load", timeoutMs: 2_000 })
@@ -794,7 +794,7 @@ test("waitForURL sends a glob as is and a RegExp as its source and flags", async
 
 test("waitForFunction omits timing options so the bridge keeps its own defaults", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ found: true, value: true })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ found: true, value: true })
 
   await new HasgardWindow(rpc, "main").waitForFunction("ready")
 
@@ -803,7 +803,7 @@ test("waitForFunction omits timing options so the bridge keeps its own defaults"
 
 test("check and uncheck drive an explicit state rather than toggling", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ ok: true })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ ok: true })
   const locator = new HasgardWindow(rpc, "main").locator("#agree")
 
   await locator.check()
@@ -817,7 +817,7 @@ test("check and uncheck drive an explicit state rather than toggling", async () 
 
 test("nth sends the ordinal with the selector so resolution and action share a round trip", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ ok: true })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ ok: true })
   const window = new HasgardWindow(rpc, "main")
 
   await window.locator(".row").nth(2).click()
@@ -829,7 +829,7 @@ test("nth sends the ordinal with the selector so resolution and action share a r
 
 test("nth on a role locator picks from the matches instead of erroring on ambiguity", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   call.mockImplementation(async (method) => {
     if (method === "query") {
       return {
@@ -857,7 +857,7 @@ test("nth rejects a fractional index at the call site", () => {
 
 test("count on an indexed locator reports presence, not the total match count", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({ count: 3 })
+  vi.spyOn(rpc, "send").mockResolvedValue({ count: 3 })
   const window = new HasgardWindow(rpc, "main")
 
   await expect(window.locator(".row").count()).resolves.toBe(3)
@@ -868,7 +868,7 @@ test("count on an indexed locator reports presence, not the total match count", 
 
 test("waitFor on an indexed locator polls instead of waiting on the bare selector", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   let counted = 0
   call.mockImplementation(async (method) => {
     if (method === "count") {
@@ -886,7 +886,7 @@ test("waitFor on an indexed locator polls instead of waiting on the bare selecto
 
 test("isEnabled is the negation of the bridge's disabled verdict", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({ disabled: true })
+  vi.spyOn(rpc, "send").mockResolvedValue({ disabled: true })
   const locator = new HasgardWindow(rpc, "main").locator("#save")
 
   await expect(locator.isDisabled()).resolves.toBe(true)
@@ -895,7 +895,7 @@ test("isEnabled is the negation of the bridge's disabled verdict", async () => {
 
 test("boundingBox validates every numeric field", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({ x: 10, y: 20, width: 100 })
+  vi.spyOn(rpc, "send").mockResolvedValue({ x: 10, y: 20, width: 100 })
 
   await expect(new HasgardWindow(rpc, "main").locator("#save").boundingBox()).rejects.toThrow(
     "boundingBox.height must be a number"
@@ -906,7 +906,7 @@ test("keeps resolution and action atomic for concurrent semantic locators in one
   const rpc = new HasgardRpcClient("/unused")
   const methods: string[] = []
   let resolved = 0
-  vi.spyOn(rpc, "call").mockImplementation(async (method) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method) => {
     methods.push(method)
     if (method === "query") {
       resolved += 1
@@ -936,7 +936,7 @@ test("keeps resolution and action atomic for concurrent semantic locators in one
 function filterableRpc(matches: string[], surviving: string[]) {
   const rpc = new HasgardRpcClient("/unused")
   const seen: string[] = []
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     seen.push(method)
     if (method === "query") {
       return { elements: matches.map((ref, depth) => ({ ref, role: "listitem", depth })) }
@@ -1005,7 +1005,7 @@ test("filter stops calling once nothing survives", async () => {
 test("filter applies before nth so first() is the first surviving element", async () => {
   const rpc = new HasgardRpcClient("/unused")
   let acted: unknown
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     if (method === "query") {
       return { elements: ["e1", "e2", "e3"].map((ref, depth) => ({ ref, role: "listitem", depth })) }
     }
@@ -1046,7 +1046,7 @@ test("setInputFiles reads a path into a base64 payload and passes objects throug
 
   const rpc = new HasgardRpcClient("/unused")
   let sent: unknown
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     if (method === "setInputFiles") {
       sent = (params as { files: unknown }).files
       return { ok: true, count: 2 }
@@ -1073,7 +1073,7 @@ test("setInputFiles names a large file by path so the application reads it", asy
   await writeFile(small, "hi")
 
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call").mockResolvedValue({ ok: true, count: 2 })
+  const call = vi.spyOn(rpc, "send").mockResolvedValue({ ok: true, count: 2 })
 
   await new HasgardWindow(rpc, "main").locator("#uploads").setInputFiles([large, small])
 
@@ -1093,7 +1093,7 @@ test("setInputFiles names a large file by path so the application reads it", asy
 test("dialogs.accept sends promptText only when one is supplied", async () => {
   const rpc = new HasgardRpcClient("/unused")
   const sent: unknown[] = []
-  vi.spyOn(rpc, "call").mockImplementation(async (_method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (_method, params) => {
     sent.push(params)
     return { action: "accept", promptText: null }
   })
@@ -1110,14 +1110,14 @@ test("dialogs.list rejects a policy the bridge could not have produced", async (
   // A malformed policy here means the two sides have drifted; surfacing it
   // beats handing the caller an object typed as something it is not.
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({ dialogs: [], policy: { action: "maybe", promptText: null } })
+  vi.spyOn(rpc, "send").mockResolvedValue({ dialogs: [], policy: { action: "maybe", promptText: null } })
 
   await expect(new HasgardWindow(rpc, "main").dialogs.list()).rejects.toThrow(/accept.*dismiss/)
 })
 
 test("dialogs.list parses a prompt record including its default and answer", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  vi.spyOn(rpc, "call").mockResolvedValue({
+  vi.spyOn(rpc, "send").mockResolvedValue({
     dialogs: [
       {
         id: 1,
@@ -1151,7 +1151,7 @@ test("dialogs.list parses a prompt record including its default and answer", asy
 test("clear goes through fill so both fire the same events", async () => {
   const rpc = new HasgardRpcClient("/unused")
   const sent: [string, unknown][] = []
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     sent.push([method, params])
     return { ok: true }
   })
@@ -1170,7 +1170,7 @@ test("clear goes through fill so both fire the same events", async () => {
 function clickRecorder() {
   const rpc = new HasgardRpcClient("/unused")
   const sent: [string, unknown][] = []
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     sent.push([method, params])
     return { ok: true }
   })
@@ -1250,7 +1250,7 @@ test("dblclick is a click with clickCount 2, and keeps the other options", async
 function frameRecorder(elements: { ref: string; role: string; name?: string }[] = []) {
   const rpc = new HasgardRpcClient("/unused")
   const sent: [string, unknown][] = []
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     sent.push([method, params])
     if (method === "snapshot" || method === "query") {
       return { elements: elements.map((entry, depth) => ({ depth, ...entry })) }
@@ -1363,7 +1363,7 @@ test("frameLocator.snapshot scopes to the frame", async () => {
 function routeRecorder(reply: unknown = { id: 1, pattern: "**", action: "fulfill" }) {
   const rpc = new HasgardRpcClient("/unused")
   const sent: [string, unknown][] = []
-  vi.spyOn(rpc, "call").mockImplementation(async (method, params) => {
+  vi.spyOn(rpc, "send").mockImplementation(async (method, params) => {
     sent.push([method, params])
     return reply
   })
@@ -1481,7 +1481,7 @@ test("clear reports how many rules were removed", async () => {
 
 test("video operations retain the selected window and propagate errors", async () => {
   const rpc = new HasgardRpcClient("/unused")
-  const call = vi.spyOn(rpc, "call")
+  const call = vi.spyOn(rpc, "send")
   const window = new HasgardWindow(rpc, "settings")
   call.mockResolvedValueOnce({ status: "recording" })
   await window.startVideo({ outputPath: "/tmp/test.mp4", fps: 2, maxDurationMs: 1000 })

@@ -77,7 +77,7 @@ describe("HasgardRpcClient", () => {
     try {
       const empty = `${JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", params: { padding: "" } })}\n`
       await expect(
-        client.call("ping", { padding: "x".repeat(MAX_REQUEST_BYTES - Buffer.byteLength(empty)) })
+        client.send("ping", { padding: "x".repeat(MAX_REQUEST_BYTES - Buffer.byteLength(empty)) })
       ).resolves.toBe(true)
     } finally {
       client.disconnect()
@@ -131,7 +131,7 @@ describe("HasgardRpcClient", () => {
     const client = new HasgardRpcClient(socketPath)
     await client.connect(1_000)
     try {
-      await expect(client.call("eval")).resolves.toBeNull()
+      await expect(client.send("eval")).resolves.toBeNull()
       await expect(client.call("ping")).rejects.toEqual(new HasgardRpcError(-32700, "Parse error", undefined))
     } finally {
       client.disconnect()
@@ -146,7 +146,7 @@ describe("HasgardRpcClient", () => {
     const client = new HasgardRpcClient(socketPath)
     await client.connect(1_000)
 
-    const [slow, fast] = await Promise.all([client.call<string>("slow"), client.call<string>("fast")])
+    const [slow, fast] = await Promise.all([client.send<string>("slow"), client.send<string>("fast")])
 
     expect(slow).toBe("slow")
     expect(fast).toBe("fast")
