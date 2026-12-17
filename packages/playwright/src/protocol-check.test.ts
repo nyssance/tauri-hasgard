@@ -1,3 +1,7 @@
+import { mkdtempSync, readFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+
 import { afterEach, expect, test, vi } from "vitest"
 
 import { checkParams, checkResult } from "./protocol-check.js"
@@ -70,6 +74,13 @@ test("the client refuses a request before sending it, and an answer when asked t
   await expect(rpc.call("url", { window: "main" })).rejects.toThrow(
     "Hasgard answer does not match the protocol description: url: 'result' must be a string"
   )
+
+  // Given a path, every mismatch of a run is written there and the call goes on.
+  const collected = join(mkdtempSync(join(tmpdir(), "hasgard-check-")), "mismatches.txt")
+  vi.stubEnv("TAURI_HASGARD_CHECK_RESULTS", collected)
+  await expect(rpc.call("url", { window: "main" })).resolves.toBe(5)
+  await expect(rpc.call("title", { window: "main" })).resolves.toBe(5)
+  expect(readFileSync(collected, "utf8")).toBe("url: 'result' must be a string\ntitle: 'result' must be a string\n")
 })
 
 test("the description covers the protocol", () => {

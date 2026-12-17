@@ -290,6 +290,7 @@ Clicks the element.
 | `x` | number | Optional. Viewport x of a point target, with `y`. |
 | `y` | number | Optional. Viewport y of a point target, with `x`. |
 | `frame` | [Frame](#frame) | Optional. Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. |
+| `timeout` | integer ≥ 0 | Optional. On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it. |
 
 Answers [Ok](#ok).
 
@@ -308,6 +309,7 @@ Double-clicks the element.
 | `x` | number | Optional. Viewport x of a point target, with `y`. |
 | `y` | number | Optional. Viewport y of a point target, with `x`. |
 | `frame` | [Frame](#frame) | Optional. Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. |
+| `timeout` | integer ≥ 0 | Optional. On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it. |
 
 Answers [Ok](#ok).
 
@@ -323,6 +325,7 @@ Moves the pointer over the element.
 | `x` | number | Optional. Viewport x of a point target, with `y`. |
 | `y` | number | Optional. Viewport y of a point target, with `x`. |
 | `frame` | [Frame](#frame) | Optional. Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. |
+| `timeout` | integer ≥ 0 | Optional. On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it. |
 
 Answers [Ok](#ok).
 
@@ -369,6 +372,7 @@ Sets a control's value and raises `input` and `change`.
 | `x` | number | Optional. Viewport x of a point target, with `y`. |
 | `y` | number | Optional. Viewport y of a point target, with `x`. |
 | `frame` | [Frame](#frame) | Optional. Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. |
+| `timeout` | integer ≥ 0 | Optional. On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it. |
 
 Answers [Ok](#ok).
 
@@ -385,6 +389,7 @@ Appends text one character at a time, raising key and input events.
 | `x` | number | Optional. Viewport x of a point target, with `y`. |
 | `y` | number | Optional. Viewport y of a point target, with `x`. |
 | `frame` | [Frame](#frame) | Optional. Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. |
+| `timeout` | integer ≥ 0 | Optional. On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it. |
 
 Answers [Ok](#ok).
 
@@ -401,6 +406,7 @@ Checks a checkbox or radio, or unchecks it.
 | `x` | number | Optional. Viewport x of a point target, with `y`. |
 | `y` | number | Optional. Viewport y of a point target, with `x`. |
 | `frame` | [Frame](#frame) | Optional. Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. |
+| `timeout` | integer ≥ 0 | Optional. On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it. |
 
 Answers [Ok](#ok).
 
@@ -418,6 +424,7 @@ Chooses options of a `<select>`, by value or visible label.
 | `x` | number | Optional. Viewport x of a point target, with `y`. |
 | `y` | number | Optional. Viewport y of a point target, with `x`. |
 | `frame` | [Frame](#frame) | Optional. Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first. |
+| `timeout` | integer ≥ 0 | Optional. On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it. |
 
 Answers [Ok](#ok).
 

@@ -145,6 +145,12 @@ const LOCAL: &[(&str, &str, &str)] = &[
 /// Parameters of the protocol no command sends, each with the reason. `*` stands for
 /// every method, or for every parameter of one.
 const NOT_REACHED: &[(&str, &str, &str)] = &[
+    ("click", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("hover", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("fill", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("type", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("check", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("select", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
     ("*", "index", "a target is one word: a selector, a reference or a point, with no match number"),
     ("dblclick", "*", "the dblclick command sends `click` with a click count of two"),
     ("filter", "*", "narrowing by text is `query` here; `filter` serves the Playwright locator chain"),
@@ -187,7 +193,7 @@ fn required_line(leaf: &Leaf, arguments: &[&clap::Arg]) -> Vec<String> {
     let parse = |line: &[String]| parse_cli(std::iter::once("tauri-hasgard".to_owned()).chain(line.iter().cloned()));
     let mut positionals: Vec<String> = Vec::new();
     let mut options: Vec<String> = Vec::new();
-    for _ in 0..arguments.len() + 1 {
+    for _ in 0..=arguments.len() {
         let line: Vec<String> = leaf.path.iter().chain(&positionals).chain(&options).cloned().collect();
         let Err(refused) = parse(&line) else { return line };
         if refused.kind() != clap::error::ErrorKind::MissingRequiredArgument {
@@ -277,7 +283,7 @@ fn holds(params: &Value, value: &str) -> bool {
         Value::String(held) => held == value,
         Value::Array(items) => items.iter().any(|item| holds(item, value)),
         Value::Object(fields) => fields.values().any(|field| holds(field, value)),
-        other => other.to_string() == value,
+        other => *other.to_string() == *value,
     }
 }
 

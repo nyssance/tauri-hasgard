@@ -24,12 +24,18 @@ fn method(name: &str) -> Option<&'static Value> {
 }
 
 /// Every method the protocol has.
+///
+/// # Panics
+/// Panics if the embedded description is malformed, which `protocol:check` rules out.
 pub fn names() -> impl Iterator<Item = &'static str> {
     description()["methods"].as_object().expect("methods").keys().map(String::as_str)
 }
 
 /// The parameters a method declares, each with whether it may be left out. `window`,
 /// which every method takes, is not among them.
+///
+/// # Panics
+/// Panics if the embedded description is malformed, which `protocol:check` rules out.
 #[must_use]
 pub fn params(name: &str) -> Option<Vec<(&'static str, bool)>> {
     let declared = method(name)?["params"].as_object().expect("params");
@@ -131,6 +137,12 @@ fn check(kind: &Value, value: &Value, path: &str) -> Result<(), String> {
 /// Checks a request's parameters: every name is one the method declares, every required
 /// one is there, and each has its type. An optional parameter may be `null`. A method the
 /// description does not have is left for the dispatcher to refuse.
+///
+/// # Errors
+/// Returns what is wrong with the parameters, in words fit for the caller.
+///
+/// # Panics
+/// Panics if the embedded description is malformed, which `protocol:check` rules out.
 pub fn check_params(name: &str, params: Option<&Value>) -> Result<(), String> {
     let Some(method) = method(name) else { return Ok(()) };
     let declared = method["params"].as_object().expect("params");
@@ -156,6 +168,9 @@ pub fn check_params(name: &str, params: Option<&Value>) -> Result<(), String> {
 }
 
 /// Checks what a method answered against the result it declares.
+///
+/// # Errors
+/// Returns where the result departs from the declared one.
 pub fn check_result(name: &str, result: &Value) -> Result<(), String> {
     let Some(method) = method(name) else { return Ok(()) };
     check(&method["result"], result, "result").map_err(|reason| format!("{name}: {reason}"))

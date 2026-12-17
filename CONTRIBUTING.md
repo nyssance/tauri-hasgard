@@ -36,7 +36,7 @@ cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 cargo test --workspace --all-features --locked
 ```
 
-For protocol changes, update the shared definitions and run `bun run protocol:sync`, then check all public clients. Native behavior changes require the real E2E suite; bridge and transport unit tests alone are insufficient. Use `bun run test:e2e:stress` for native focus and keyboard changes.
+For protocol changes, update the shared definitions and run `bun run protocol:sync`, then check all public clients. A method's parameters and result are declared in `protocol/methods.json`: a parameter that is not declared there is rejected by the plugin and by every client, so add it there first. Native behavior changes require the real E2E suite; bridge and transport unit tests alone are insufficient. Use `bun run test:e2e:stress` for native focus and keyboard changes.
 
 Formatting follows `alwith-desktop`: `bun fmt` and stable `cargo fmt`. The nightly-only options in the shared `rustfmt.toml` are ignored on stable; no nightly toolchain is needed. HTML, Markdown, SVG, the root package manifest, and TOML are excluded from Bun formatting. Type checking uses `bun check`. TypeScript emits package declarations during `bun run build`.
 

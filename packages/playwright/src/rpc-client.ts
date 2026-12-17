@@ -1,3 +1,4 @@
+import { appendFileSync } from "node:fs"
 import { createConnection, type Socket } from "node:net"
 import { createInterface, type Interface } from "node:readline"
 
@@ -93,10 +94,15 @@ export class HasgardRpcClient {
     const refused = checkParams(method, sent)
     if (refused) throw new Error(`Hasgard request refused before it was sent: ${refused}`)
     const result = await (sent === undefined ? this.send(method) : this.send(method, sent))
-    // Set by Hasgard's own tests, which hold every answer of a real application to the description.
-    if (process.env.TAURI_HASGARD_CHECK_RESULTS === "1") {
+    // Set by Hasgard's own tests, which hold every answer of a real application to the
+    // description: `1` fails the call, a path collects every mismatch of a run in that file.
+    const check = process.env.TAURI_HASGARD_CHECK_RESULTS
+    if (check) {
       const unexpected = checkResult(method, result)
-      if (unexpected) throw new Error(`Hasgard answer does not match the protocol description: ${unexpected}`)
+      if (unexpected && check === "1") {
+        throw new Error(`Hasgard answer does not match the protocol description: ${unexpected}`)
+      }
+      if (unexpected) appendFileSync(check, `${unexpected}\n`)
     }
     return result
   }

@@ -141,6 +141,7 @@ The CEF setup and its operation limits are documented in [docs/cef.md](docs/cef.
 - [MCP guide](docs/mcp.md)
 - [Playwright guide](packages/playwright/README.md)
 - [Protocol reference](docs/protocol.md)
+- [Method reference](docs/methods.md)
 - [Architecture](docs/architecture.md)
 - [Troubleshooting](docs/troubleshooting.md)
 - [Contributing](CONTRIBUTING.md)

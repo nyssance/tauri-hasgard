@@ -41,3 +41,4 @@ tauri-hasgard-failures/
 /examples/cef-fixture-app/src-tauri/gen/
 
 *.bun-build
+protocol-mismatches.txt

@@ -180,6 +180,12 @@ const SCRIPTED: &[&str] = &["replay", "run_scenario"];
 /// Parameters of the protocol no tool sends, each with the reason. `*` stands for every
 /// method, or for every parameter of one.
 const NOT_REACHED: &[(&str, &str, &str)] = &[
+    ("click", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("hover", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("fill", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("type", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("check", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
+    ("select", "timeout", "the CEF runtime's own wait for an actionable element; left at its default"),
     ("*", "index", "a tool's target is one string: a selector, a reference or a point, with no match number"),
     ("dblclick", "*", "the dblclick tool sends `click` with a click count of two"),
     ("filter", "*", "a model narrows by text with `query`; `filter` serves the Playwright locator chain"),
@@ -273,9 +279,8 @@ async fn every_tool_argument_reaches_the_application_and_every_parameter_has_a_t
                 .iter()
                 .any(|(owner, name, _)| (*owner == method || *owner == "*") && (*name == param || *name == "*"));
             let sent = reached.contains(&(method.to_owned(), param.to_owned()));
-            match (sent, listed) {
-                (false, false) => unreached.push(format!("{method}.{param}")),
-                _ => {}
+            if !sent && !listed {
+                unreached.push(format!("{method}.{param}"));
             }
         }
     }
