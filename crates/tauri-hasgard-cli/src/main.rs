@@ -436,8 +436,9 @@ async fn run_command(client: &mut Client, command: Command, scope: Scope<'_>) ->
             run_diff_command(client, ref_path, interactive, selector, depth, scope).await
         }
         Command::Ipc { command, args } => run_ipc_command(client, &command, args.as_deref(), scope.window).await,
-        Command::Screenshot { path, selector } => {
-            client.call("screenshot", with_scope(Some(json!({"path": path, "selector": selector})), scope)).await
+        // The path is where this command saves the image; the application is not told it.
+        Command::Screenshot { path: _, selector } => {
+            client.call("screenshot", with_scope(Some(json!({"selector": selector})), scope)).await
         }
         Command::ScreenshotNative { window_id, output, format } => {
             let request = |window_id: Option<u32>| {
@@ -1743,3 +1744,6 @@ mod click_param_tests {
         assert_eq!(click_params("#cell", &[], None, Some(2), None)["clickCount"], json!(2));
     }
 }
+
+#[cfg(test)]
+mod conformance;
