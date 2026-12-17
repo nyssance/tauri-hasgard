@@ -177,7 +177,7 @@ test("snapshot baselines stay isolated between real windows", async ({ hasgard, 
   await settings.snapshot()
   await expect(window.diff()).resolves.toEqual({ added: [], removed: [], changed: [] })
   await expect(settings.diff()).resolves.toEqual({ added: [], removed: [], changed: [] })
-  await expect(window.diff({ reference: {} as never })).rejects.toThrow(/elements array/)
+  await expect(window.diff({ reference: {} as never })).rejects.toThrow("diff: 'reference.elements' is required")
 })
 
 test("reports the page title and URL without a full state read", async ({ window }) => {

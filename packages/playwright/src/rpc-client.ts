@@ -1,7 +1,10 @@
+import { appendFileSync } from "node:fs"
 import { createConnection, type Socket } from "node:net"
 import { createInterface, type Interface } from "node:readline"
 
+import { checkParams, checkResult } from "./protocol-check.js"
 import { MAX_REQUEST_BYTES } from "./protocol-limits.js"
+import type { MethodName, Methods } from "./protocol-methods.js"
 import { parseRpcResponse, type RpcResponse } from "./protocol.js"
 import type { JsonValue } from "./types.js"
 
@@ -82,7 +85,30 @@ export class HasgardRpcClient {
     })
   }
 
-  async call<T>(method: string, params?: Record<string, JsonValue>): Promise<T> {
+  /**
+   * Calls a method of the protocol. The parameters are the ones the method declares, checked
+   * as written by the compiler and again before they are sent.
+   */
+  async call<M extends MethodName>(method: M, params?: Methods[M]["params"]): Promise<unknown> {
+    const sent = params as Record<string, JsonValue> | undefined
+    const refused = checkParams(method, sent)
+    if (refused) throw new Error(`Hasgard request refused before it was sent: ${refused}`)
+    const result = await (sent === undefined ? this.send(method) : this.send(method, sent))
+    // Set by Hasgard's own tests, which hold every answer of a real application to the
+    // description: `1` fails the call, a path collects every mismatch of a run in that file.
+    const check = process.env.TAURI_HASGARD_CHECK_RESULTS
+    if (check) {
+      const unexpected = checkResult(method, result)
+      if (unexpected && check === "1") {
+        throw new Error(`Hasgard answer does not match the protocol description: ${unexpected}`)
+      }
+      if (unexpected) appendFileSync(check, `${unexpected}\n`)
+    }
+    return result
+  }
+
+  /** Sends a request as given, with no check against the protocol's description. */
+  async send<T = unknown>(method: string, params?: Record<string, JsonValue>): Promise<T> {
     const socket = this.socket
     if (!socket || socket.destroyed || !socket.writable) throw new Error("Hasgard RPC client is not connected")
 

@@ -123,7 +123,7 @@ mod tests {
         });
 
         let mut client = connect_with_retry(Path::new(&pipe)).await;
-        let result = client.call("eval", None).await.expect("eval call");
+        let result = client.call("eval", Some(serde_json::json!({"script": "void 0"}))).await.expect("eval call");
         assert_eq!(result, serde_json::Value::Null);
 
         handle.abort();
@@ -147,7 +147,10 @@ mod tests {
         });
 
         let mut client = connect_with_retry(Path::new(&pipe)).await;
-        let error = client.call("eval", None).await.expect_err("missing result must fail");
+        let error = client
+            .call("eval", Some(serde_json::json!({"script": "void 0"})))
+            .await
+            .expect_err("missing result must fail");
         assert!(error.to_string().contains("exactly one of result or error"));
 
         handle.abort();

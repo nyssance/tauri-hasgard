@@ -1,0 +1,1798 @@
+{
+  "mixins": {
+    "frame": {
+      "frame?": {
+        "type": "#Frame",
+        "doc": "Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first."
+      }
+    },
+    "target": {
+      "ref?": {
+        "type": "string",
+        "doc": "A reference from the last `snapshot`, `query` or `filter`."
+      },
+      "selector?": {
+        "type": "string",
+        "doc": "A CSS selector; the first match unless `index` is given."
+      },
+      "index?": {
+        "type": "integer",
+        "doc": "Which match of `selector`, from 0; negative counts from the end."
+      },
+      "x?": {
+        "type": "number",
+        "doc": "Viewport x of a point target, with `y`."
+      },
+      "y?": {
+        "type": "number",
+        "doc": "Viewport y of a point target, with `x`."
+      },
+      "frame?": {
+        "type": "#Frame",
+        "doc": "Act in this same-origin frame's document: one CSS selector, or one per nesting level, outermost first."
+      }
+    },
+    "action": {
+      "timeout?": {
+        "type": "uint",
+        "doc": "On the CEF runtime, how long the element may take to become actionable: 1 to 10000 milliseconds, 8000 by default. The Wry runtime acts at once and does not read it."
+      }
+    }
+  },
+  "types": {
+    "Frame": {
+      "anyOf": [
+        "string",
+        {
+          "array": "string"
+        }
+      ]
+    },
+    "Pattern": {
+      "object": {
+        "source": "string",
+        "flags": "string"
+      }
+    },
+    "Point": {
+      "object": {
+        "x": "number",
+        "y": "number"
+      }
+    },
+    "Ok": {
+      "object": {
+        "ok": "boolean"
+      }
+    },
+    "Cleared": {
+      "object": {
+        "cleared": "boolean"
+      }
+    },
+    "ElementTarget": {
+      "object": {
+        "ref?": "string",
+        "selector?": "string",
+        "index?": "integer",
+        "x?": "number",
+        "y?": "number",
+        "frame?": "#Frame"
+      }
+    },
+    "File": {
+      "anyOf": [
+        {
+          "object": {
+            "name": "string",
+            "type?": "string",
+            "data": "string"
+          }
+        },
+        {
+          "object": {
+            "name?": "string",
+            "type?": "string",
+            "path": "string"
+          }
+        }
+      ]
+    },
+    "SnapshotElement": {
+      "object": {
+        "ref": "string",
+        "role": "string",
+        "depth": "uint",
+        "name?": "string",
+        "value?": "string",
+        "checked?": "boolean",
+        "disabled?": "boolean"
+      }
+    },
+    "Snapshot": {
+      "object": {
+        "elements": {
+          "array": "#SnapshotElement"
+        }
+      }
+    },
+    "SnapshotDiff": {
+      "object": {
+        "added": {
+          "array": "#SnapshotElement"
+        },
+        "removed": {
+          "array": "#SnapshotElement"
+        },
+        "changed": {
+          "array": {
+            "object": {
+              "old": "#SnapshotElement",
+              "new": "#SnapshotElement",
+              "changes": {
+                "array": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "BoundingBox": {
+      "object": {
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number"
+      }
+    },
+    "WindowInfo": {
+      "object": {
+        "label": "string",
+        "window_label": "string",
+        "url": "string",
+        "title": "string",
+        "native_id?": "uint"
+      }
+    },
+    "WindowState": {
+      "object": {
+        "url": "string",
+        "title": "string",
+        "readyState": "string",
+        "viewport": {
+          "object": {
+            "width": "number",
+            "height": "number"
+          }
+        },
+        "scroll": {
+          "object": {
+            "x": "number",
+            "y": "number"
+          }
+        },
+        "plugin_version": "string"
+      }
+    },
+    "NativeWindowState": {
+      "object": {
+        "label": "string",
+        "x": "number",
+        "y": "number",
+        "width": "number",
+        "height": "number",
+        "scaleFactor": "number",
+        "visible": "boolean",
+        "focused": "boolean",
+        "minimized": "boolean",
+        "maximized": "boolean",
+        "fullscreen": "boolean"
+      }
+    },
+    "WatchNode": {
+      "object": {
+        "tag": "string",
+        "id?": "string",
+        "class?": "string",
+        "text?": "string",
+        "attr?": "string",
+        "value?": "string"
+      }
+    },
+    "WatchChanges": {
+      "object": {
+        "added": {
+          "array": "#WatchNode"
+        },
+        "removed": {
+          "array": "#WatchNode"
+        },
+        "modified": {
+          "array": "#WatchNode"
+        },
+        "truncated": "boolean"
+      }
+    },
+    "FormField": {
+      "object": {
+        "tag": "string",
+        "type": {
+          "anyOf": ["string", "null"]
+        },
+        "name": "string",
+        "value": {
+          "anyOf": [
+            "string",
+            {
+              "array": "string"
+            }
+          ]
+        },
+        "checked?": "boolean"
+      }
+    },
+    "FormEntry": {
+      "object": {
+        "id": "string",
+        "name": "string",
+        "action": "string",
+        "method": "string",
+        "fields": {
+          "array": "#FormField"
+        },
+        "fieldsTruncated?": "boolean"
+      }
+    },
+    "FormsDump": {
+      "object": {
+        "forms": {
+          "array": "#FormEntry"
+        },
+        "truncated": "boolean"
+      }
+    },
+    "ConsoleLogEntry": {
+      "object": {
+        "id": "uint",
+        "timestamp": "number",
+        "level": "string",
+        "args": {
+          "array": "json"
+        },
+        "source": {
+          "anyOf": ["string", "null"]
+        }
+      }
+    },
+    "NetworkRequestEntry": {
+      "object": {
+        "id": "uint",
+        "timestamp": "number",
+        "method": "string",
+        "url": "string",
+        "status": "number",
+        "duration_ms": "number",
+        "error": {
+          "anyOf": ["string", "null"]
+        },
+        "request_size": "number",
+        "response_size": "number"
+      }
+    },
+    "RouteRule": {
+      "object": {
+        "id": "uint",
+        "pattern": "string",
+        "method": {
+          "anyOf": ["string", "null"]
+        },
+        "action": {
+          "enum": ["fulfill", "abort"]
+        },
+        "status": "number",
+        "times": {
+          "anyOf": ["uint", "null"]
+        },
+        "used": "uint"
+      }
+    },
+    "InterceptedRequest": {
+      "object": {
+        "id": "uint",
+        "timestamp": "number",
+        "route_id": "uint",
+        "method": "string",
+        "url": "string",
+        "action": {
+          "enum": ["fulfill", "abort"]
+        },
+        "status": "number"
+      }
+    },
+    "RouteListing": {
+      "object": {
+        "routes": {
+          "array": "#RouteRule"
+        },
+        "intercepted": {
+          "array": "#InterceptedRequest"
+        }
+      }
+    },
+    "DialogRecord": {
+      "object": {
+        "id": "uint",
+        "timestamp": "number",
+        "type": {
+          "enum": ["alert", "confirm", "prompt"]
+        },
+        "message": "string",
+        "accepted": "boolean",
+        "defaultValue?": "string",
+        "returned?": "string"
+      }
+    },
+    "DialogPolicy": {
+      "object": {
+        "action": {
+          "enum": ["accept", "dismiss"]
+        },
+        "promptText": {
+          "anyOf": ["string", "null"]
+        }
+      }
+    },
+    "DialogListing": {
+      "object": {
+        "dialogs": {
+          "array": "#DialogRecord"
+        },
+        "policy": "#DialogPolicy"
+      }
+    },
+    "NativeDialogPolicy": {
+      "object": {
+        "action": {
+          "enum": ["accept", "dismiss", "manual"]
+        },
+        "paths": {
+          "array": "string"
+        },
+        "button": {
+          "anyOf": ["string", "null"]
+        }
+      }
+    },
+    "NativeDialogRecord": {
+      "object": {
+        "id": "uint",
+        "timestamp": "number",
+        "kind": {
+          "enum": ["open", "save", "message"]
+        },
+        "accepted": "boolean",
+        "title?": "string",
+        "message?": "string",
+        "defaultPath?": "string",
+        "multiple?": "boolean",
+        "directory?": "boolean",
+        "buttons?": {
+          "array": "string"
+        },
+        "result": {
+          "anyOf": [
+            "string",
+            {
+              "array": "string"
+            },
+            "null"
+          ]
+        }
+      }
+    },
+    "NativeDialogListing": {
+      "object": {
+        "dialogs": {
+          "array": "#NativeDialogRecord"
+        },
+        "policy": "#NativeDialogPolicy"
+      }
+    },
+    "StorageEntry": {
+      "object": {
+        "key": "string",
+        "value": "string"
+      }
+    },
+    "StorageListing": {
+      "object": {
+        "entries": {
+          "array": "#StorageEntry"
+        },
+        "truncated": "boolean"
+      }
+    },
+    "CookieSameSite": {
+      "enum": ["Strict", "Lax", "None"]
+    },
+    "Cookie": {
+      "object": {
+        "name": "string",
+        "value": "string",
+        "domain": {
+          "anyOf": ["string", "null"]
+        },
+        "path": {
+          "anyOf": ["string", "null"]
+        },
+        "expires": {
+          "anyOf": ["number", "null"]
+        },
+        "httpOnly": "boolean",
+        "secure": "boolean",
+        "sameSite": {
+          "anyOf": ["#CookieSameSite", "null"]
+        }
+      }
+    },
+    "RecordedEvent": {
+      "object": {
+        "id": "uint",
+        "timestamp": "number",
+        "event": "string",
+        "payload": "json"
+      }
+    },
+    "Download": {
+      "object": {
+        "id": "uint",
+        "timestamp": "number",
+        "window": "string",
+        "url": "string",
+        "path": {
+          "anyOf": ["string", "null"]
+        },
+        "state": {
+          "enum": ["started", "finished", "failed"]
+        }
+      }
+    },
+    "NativeScreenshot": {
+      "object": {
+        "output_path": "string",
+        "window_id": "uint",
+        "width": "uint",
+        "height": "uint",
+        "scale_factor": "number",
+        "byte_size": "uint",
+        "backend": "string",
+        "tcc_denied": "boolean"
+      }
+    },
+    "RecorderEntry": {
+      "object": {
+        "action": "string",
+        "timestamp": "number"
+      },
+      "open": true
+    }
+  },
+  "methods": {
+    "ping": {
+      "area": "App",
+      "window": "application",
+      "doc": "Answers when the plugin is listening.",
+      "result": {
+        "object": {
+          "status": "string",
+          "plugin_version": "string"
+        }
+      }
+    },
+    "windows.list": {
+      "area": "App",
+      "window": "application",
+      "doc": "Every webview of the application.",
+      "result": {
+        "object": {
+          "windows": {
+            "array": "#WindowInfo"
+          }
+        }
+      }
+    },
+    "state": {
+      "area": "App",
+      "doc": "The window's address, title, load state, viewport and scroll position.",
+      "result": "#WindowState"
+    },
+    "url": {
+      "area": "App",
+      "doc": "The window's address.",
+      "result": "string"
+    },
+    "title": {
+      "area": "App",
+      "doc": "The document's title.",
+      "result": "string"
+    },
+    "navigate": {
+      "area": "App",
+      "doc": "Sends the window to another address of the same origin.",
+      "params": {
+        "url": {
+          "type": "string",
+          "doc": "An absolute address, or one relative to the current document."
+        }
+      },
+      "result": "#Ok"
+    },
+    "ipc": {
+      "area": "App",
+      "doc": "Invokes a Tauri command as the page would.",
+      "params": {
+        "command": {
+          "type": "string",
+          "doc": "The command's name."
+        },
+        "args?": {
+          "type": "json",
+          "doc": "The command's arguments, an object."
+        }
+      },
+      "result": "json"
+    },
+    "eval": {
+      "area": "App",
+      "doc": "Evaluates JavaScript in the window's document.",
+      "params": {
+        "script": {
+          "type": "string",
+          "doc": "An expression, or statements that `return` a value; `await` is allowed."
+        }
+      },
+      "result": "json"
+    },
+    "snapshot": {
+      "area": "Read",
+      "doc": "The accessibility tree, with a reference for each element. Resets the window's references.",
+      "with": ["frame"],
+      "params": {
+        "interactive?": {
+          "type": "boolean",
+          "doc": "Only elements a person can operate."
+        },
+        "selector?": {
+          "type": "string",
+          "doc": "Start from the first element matching this CSS selector."
+        },
+        "depth?": {
+          "type": "number",
+          "doc": "Deepest level to include, from 0. Defaults to 255."
+        }
+      },
+      "result": "#Snapshot"
+    },
+    "diff": {
+      "area": "Read",
+      "doc": "Takes a snapshot and compares it with the window's last one, or with `reference`.",
+      "with": ["frame"],
+      "params": {
+        "interactive?": {
+          "type": "boolean",
+          "doc": "Only elements a person can operate."
+        },
+        "selector?": {
+          "type": "string",
+          "doc": "Start from the first element matching this CSS selector."
+        },
+        "depth?": {
+          "type": "number",
+          "doc": "Deepest level to include, from 0. Defaults to 255."
+        },
+        "reference?": {
+          "type": "#Snapshot",
+          "doc": "Compare against this snapshot instead of the stored one."
+        }
+      },
+      "result": "#SnapshotDiff"
+    },
+    "query": {
+      "area": "Read",
+      "doc": "Finds elements without resetting references.",
+      "with": ["frame"],
+      "params": {
+        "by": {
+          "type": {
+            "enum": ["text", "label", "placeholder", "testid", "alt", "title", "selector", "role"]
+          },
+          "doc": "What `value` is matched against."
+        },
+        "value": {
+          "type": "string",
+          "doc": "The text, selector or role to find."
+        },
+        "exact?": {
+          "type": "boolean",
+          "doc": "Case-sensitive equality instead of a case-insensitive substring."
+        },
+        "name?": {
+          "type": {
+            "anyOf": ["string", "#Pattern"]
+          },
+          "doc": "With `by: role`, the accessible name: a string or a pattern."
+        }
+      },
+      "result": "#Snapshot"
+    },
+    "filter": {
+      "area": "Read",
+      "doc": "Narrows a list of references by the text their elements contain.",
+      "params": {
+        "refs?": {
+          "type": {
+            "array": "string"
+          },
+          "doc": "The references to narrow."
+        },
+        "hasText?": {
+          "type": "string",
+          "doc": "Keep elements whose text matches."
+        },
+        "hasNotText?": {
+          "type": "string",
+          "doc": "Drop elements whose text matches."
+        },
+        "exact?": {
+          "type": "boolean",
+          "doc": "Whole-string match instead of a substring."
+        }
+      },
+      "result": "#Snapshot"
+    },
+    "text": {
+      "area": "Read",
+      "doc": "The element's text content.",
+      "with": ["target"],
+      "result": "string"
+    },
+    "html": {
+      "area": "Read",
+      "doc": "The element's inner HTML, or the whole document's without a target.",
+      "with": ["target"],
+      "result": "string"
+    },
+    "value": {
+      "area": "Read",
+      "doc": "A form control's value.",
+      "with": ["target"],
+      "result": "string"
+    },
+    "attrs": {
+      "area": "Read",
+      "doc": "The element's attributes.",
+      "with": ["target"],
+      "result": {
+        "map": "string"
+      }
+    },
+    "boundingBox": {
+      "area": "Read",
+      "doc": "The element's box in viewport coordinates.",
+      "with": ["target"],
+      "result": "#BoundingBox"
+    },
+    "forms.dump": {
+      "area": "Read",
+      "doc": "Every form and its fields, or the one matching `selector`.",
+      "with": ["frame"],
+      "params": {
+        "selector?": {
+          "type": "string",
+          "doc": "A CSS selector for one form."
+        }
+      },
+      "result": "#FormsDump"
+    },
+    "visible": {
+      "area": "State",
+      "doc": "Whether the element exists and a person could see it.",
+      "with": ["target"],
+      "result": {
+        "object": {
+          "visible": "boolean"
+        }
+      }
+    },
+    "count": {
+      "area": "State",
+      "doc": "How many elements match a selector.",
+      "with": ["frame"],
+      "params": {
+        "selector": {
+          "type": "string",
+          "doc": "A CSS selector."
+        }
+      },
+      "result": {
+        "object": {
+          "count": "uint"
+        }
+      }
+    },
+    "checked": {
+      "area": "State",
+      "doc": "Whether a checkbox or radio is checked.",
+      "with": ["target"],
+      "result": {
+        "object": {
+          "checked": "boolean"
+        }
+      }
+    },
+    "disabled": {
+      "area": "State",
+      "doc": "Whether the element is disabled, by property or `aria-disabled`.",
+      "with": ["target"],
+      "result": {
+        "object": {
+          "disabled": "boolean"
+        }
+      }
+    },
+    "click": {
+      "area": "Act",
+      "doc": "Clicks the element.",
+      "with": ["target", "action"],
+      "params": {
+        "button?": {
+          "type": {
+            "enum": ["left", "middle", "right"]
+          },
+          "doc": "Defaults to `left`."
+        },
+        "clickCount?": {
+          "type": "integer",
+          "doc": "Presses in one gesture; 2 also raises `dblclick`."
+        },
+        "modifiers?": {
+          "type": {
+            "array": {
+              "enum": ["Alt", "Control", "Meta", "Shift"]
+            }
+          },
+          "doc": "Modifiers held for the gesture."
+        },
+        "position?": {
+          "type": "#Point",
+          "doc": "Where inside the element to press, from its top-left corner."
+        }
+      },
+      "result": "#Ok"
+    },
+    "dblclick": {
+      "area": "Act",
+      "doc": "Double-clicks the element.",
+      "with": ["target", "action"],
+      "params": {
+        "button?": {
+          "type": {
+            "enum": ["left", "middle", "right"]
+          },
+          "doc": "Defaults to `left`."
+        },
+        "modifiers?": {
+          "type": {
+            "array": {
+              "enum": ["Alt", "Control", "Meta", "Shift"]
+            }
+          },
+          "doc": "Modifiers held for the gesture."
+        },
+        "position?": {
+          "type": "#Point",
+          "doc": "Where inside the element to press, from its top-left corner."
+        }
+      },
+      "result": "#Ok"
+    },
+    "hover": {
+      "area": "Act",
+      "doc": "Moves the pointer over the element.",
+      "with": ["target", "action"],
+      "result": "#Ok"
+    },
+    "focus": {
+      "area": "Act",
+      "doc": "Activates the window and focuses the element.",
+      "with": ["target"],
+      "result": "#Ok"
+    },
+    "blur": {
+      "area": "Act",
+      "doc": "Removes focus from the element.",
+      "with": ["target"],
+      "result": "#Ok"
+    },
+    "fill": {
+      "area": "Act",
+      "doc": "Sets a control's value and raises `input` and `change`.",
+      "with": ["target", "action"],
+      "params": {
+        "value": {
+          "type": "string",
+          "doc": "The new value; an empty string clears the control."
+        }
+      },
+      "result": "#Ok"
+    },
+    "type": {
+      "area": "Act",
+      "doc": "Appends text one character at a time, raising key and input events.",
+      "with": ["target", "action"],
+      "params": {
+        "text": {
+          "type": "string",
+          "doc": "The characters to type."
+        }
+      },
+      "result": "#Ok"
+    },
+    "check": {
+      "area": "Act",
+      "doc": "Checks a checkbox or radio, or unchecks it.",
+      "with": ["target", "action"],
+      "params": {
+        "checked?": {
+          "type": "boolean",
+          "doc": "The state to reach. Defaults to checked."
+        }
+      },
+      "result": "#Ok"
+    },
+    "select": {
+      "area": "Act",
+      "doc": "Chooses options of a `<select>`, by value or visible label.",
+      "with": ["target", "action"],
+      "params": {
+        "value?": {
+          "type": "string",
+          "doc": "One option."
+        },
+        "values?": {
+          "type": {
+            "array": "string"
+          },
+          "doc": "Several, for a `<select multiple>`; an empty list clears it."
+        }
+      },
+      "result": "#Ok"
+    },
+    "scroll": {
+      "area": "Act",
+      "doc": "Scrolls the element's own scrollport, or the document's without a target.",
+      "with": ["target"],
+      "params": {
+        "direction?": {
+          "type": {
+            "enum": ["up", "down", "left", "right", "top", "bottom"]
+          },
+          "doc": "Defaults to `down`."
+        },
+        "amount?": {
+          "type": "number",
+          "doc": "Pixels. Defaults to 300."
+        }
+      },
+      "result": "#Ok"
+    },
+    "drag": {
+      "area": "Act",
+      "doc": "Drags one element onto another, or by an offset.",
+      "with": ["target"],
+      "params": {
+        "source?": {
+          "type": "#ElementTarget",
+          "doc": "What to drag. Without it the call's own target is dragged."
+        },
+        "target?": {
+          "type": "#ElementTarget",
+          "doc": "Where to drop it."
+        },
+        "offset?": {
+          "type": "#Point",
+          "doc": "How far to drag, instead of a `target`."
+        }
+      },
+      "result": "#Ok"
+    },
+    "press": {
+      "area": "Input",
+      "doc": "Presses a key through the operating system.",
+      "params": {
+        "key": {
+          "type": "string",
+          "doc": "A key, with modifiers joined by `+`: `Enter`, `Control+A`."
+        },
+        "completion?": {
+          "type": {
+            "enum": ["webview", "native"]
+          },
+          "doc": "What confirms the press. Defaults to `webview`."
+        },
+        "waitFor?": {
+          "type": "string",
+          "doc": "A JavaScript expression that must become truthy afterwards."
+        },
+        "timeout?": {
+          "type": "uint",
+          "doc": "Milliseconds for `waitFor`, at most 10000."
+        }
+      },
+      "result": "#Ok"
+    },
+    "wheel": {
+      "area": "Input",
+      "doc": "Raises a wheel event and scrolls unless the page cancels it.",
+      "with": ["target"],
+      "params": {
+        "deltaX?": {
+          "type": "number",
+          "doc": "Horizontal distance in pixels."
+        },
+        "deltaY?": {
+          "type": "number",
+          "doc": "Vertical distance in pixels."
+        }
+      },
+      "result": {
+        "object": {
+          "ok": "boolean",
+          "defaultPrevented": "boolean"
+        }
+      }
+    },
+    "setInputFiles": {
+      "area": "Input",
+      "doc": "Gives a file input its files without a chooser.",
+      "with": ["target"],
+      "params": {
+        "files?": {
+          "type": {
+            "array": "#File"
+          },
+          "doc": "The files; an empty list clears the input."
+        }
+      },
+      "result": {
+        "object": {
+          "ok": "boolean",
+          "count": "uint"
+        }
+      }
+    },
+    "drop": {
+      "area": "Input",
+      "doc": "Drops files onto the element.",
+      "with": ["target"],
+      "params": {
+        "files?": {
+          "type": {
+            "array": "#File"
+          },
+          "doc": "The files to drop."
+        }
+      },
+      "result": "#Ok"
+    },
+    "wait": {
+      "area": "Wait",
+      "doc": "Holds until an element appears or goes, an expression is truthy, or the window reaches an address or load state.",
+      "with": ["frame"],
+      "params": {
+        "selector?": {
+          "type": "string",
+          "doc": "Wait for an element matching this CSS selector."
+        },
+        "ref?": {
+          "type": "string",
+          "doc": "Wait on a referenced element."
+        },
+        "gone?": {
+          "type": "boolean",
+          "doc": "Wait for the element to leave instead."
+        },
+        "expression?": {
+          "type": "string",
+          "doc": "Wait for this JavaScript expression to be truthy."
+        },
+        "poll?": {
+          "type": "number",
+          "doc": "Milliseconds between evaluations of `expression`. Defaults to 50."
+        },
+        "url?": {
+          "type": {
+            "anyOf": ["string", "#Pattern"]
+          },
+          "doc": "Wait for the address to match a glob or pattern."
+        },
+        "load?": {
+          "type": {
+            "enum": ["load", "domcontentloaded"]
+          },
+          "doc": "Wait for this load state."
+        },
+        "timeout?": {
+          "type": "uint",
+          "doc": "Milliseconds. Defaults to 10000."
+        }
+      },
+      "result": {
+        "object": {
+          "found": "boolean",
+          "value?": "json",
+          "url?": "string",
+          "readyState?": "string"
+        }
+      }
+    },
+    "watch": {
+      "area": "Wait",
+      "doc": "Holds until the document stops changing, and answers what changed.",
+      "with": ["frame"],
+      "params": {
+        "selector?": {
+          "type": "string",
+          "doc": "Watch only inside this element."
+        },
+        "timeout?": {
+          "type": "uint",
+          "doc": "Milliseconds. Defaults to 10000."
+        },
+        "stable?": {
+          "type": "number",
+          "doc": "Milliseconds without a change that count as settled. Defaults to 300."
+        },
+        "requireMutation?": {
+          "type": "boolean",
+          "doc": "Fail if nothing changed at all."
+        }
+      },
+      "result": "#WatchChanges"
+    },
+    "window.state": {
+      "area": "Window",
+      "doc": "The native window's position, size and flags.",
+      "result": "#NativeWindowState"
+    },
+    "window.resize": {
+      "area": "Window",
+      "doc": "Sets the window's inner size in logical pixels.",
+      "params": {
+        "width": {
+          "type": "number",
+          "doc": "At least 1."
+        },
+        "height": {
+          "type": "number",
+          "doc": "At least 1."
+        }
+      },
+      "result": "#NativeWindowState"
+    },
+    "window.move": {
+      "area": "Window",
+      "doc": "Moves the window, in logical pixels.",
+      "params": {
+        "x": {
+          "type": "number",
+          "doc": "Left edge."
+        },
+        "y": {
+          "type": "number",
+          "doc": "Top edge."
+        }
+      },
+      "result": "#NativeWindowState"
+    },
+    "window.minimize": {
+      "area": "Window",
+      "doc": "Minimizes the window.",
+      "result": "#NativeWindowState"
+    },
+    "window.maximize": {
+      "area": "Window",
+      "doc": "Maximizes the window.",
+      "result": "#NativeWindowState"
+    },
+    "window.restore": {
+      "area": "Window",
+      "doc": "Returns a minimized or maximized window to its ordinary state.",
+      "result": "#NativeWindowState"
+    },
+    "window.close": {
+      "area": "Window",
+      "doc": "Closes the window.",
+      "result": {
+        "object": {
+          "closed": "boolean"
+        }
+      }
+    },
+    "screenshot": {
+      "area": "Capture",
+      "doc": "A PNG of the document or one element, as a data URL.",
+      "with": ["frame"],
+      "params": {
+        "selector?": {
+          "type": "string",
+          "doc": "Capture only this element."
+        }
+      },
+      "result": "string"
+    },
+    "screenshot_native": {
+      "area": "Capture",
+      "doc": "Writes a PNG of the webview, or of a whole operating-system window, to a file.",
+      "params": {
+        "output_path": {
+          "type": "string",
+          "doc": "An absolute path ending in `.png`, in an existing directory."
+        },
+        "window_id?": {
+          "type": "uint",
+          "doc": "Capture this operating-system window, native children included."
+        },
+        "format?": {
+          "type": {
+            "enum": ["png"]
+          },
+          "doc": "Only `png`."
+        }
+      },
+      "result": "#NativeScreenshot"
+    },
+    "heap.snapshot": {
+      "area": "Capture",
+      "doc": "Writes the JavaScript heap to a file.",
+      "params": {
+        "output_path": {
+          "type": "string",
+          "doc": "An absolute path in an existing directory."
+        }
+      },
+      "result": {
+        "object": {
+          "output_path": "string",
+          "byte_size": "uint",
+          "format": "string"
+        }
+      }
+    },
+    "video.start": {
+      "area": "Capture",
+      "doc": "Starts recording the window to an MP4.",
+      "params": {
+        "output_path": {
+          "type": "string",
+          "doc": "An absolute path ending in `.mp4` that does not exist yet."
+        },
+        "fps?": {
+          "type": "uint",
+          "doc": "1 to 10. Defaults to 5."
+        },
+        "max_duration_ms?": {
+          "type": "uint",
+          "doc": "100 to 60000. Defaults to 60000."
+        }
+      },
+      "result": {
+        "object": {
+          "status": "string",
+          "output_path": "string",
+          "window_id": "uint",
+          "fps": "uint",
+          "max_duration_ms": "uint"
+        }
+      }
+    },
+    "video.stop": {
+      "area": "Capture",
+      "doc": "Stops the recording and answers the file.",
+      "result": {
+        "object": {
+          "output_path": "string",
+          "frames": "uint",
+          "duration_ms": "uint",
+          "byte_size": "uint",
+          "window_id": "uint",
+          "backend": "string"
+        }
+      }
+    },
+    "video.status": {
+      "area": "Capture",
+      "doc": "Whether a recording is running or waiting to be collected.",
+      "result": {
+        "object": {
+          "active": "boolean",
+          "pending_result": "boolean"
+        }
+      }
+    },
+    "console.getLogs": {
+      "area": "Console",
+      "doc": "What the page wrote to the console.",
+      "params": {
+        "level?": {
+          "type": "string",
+          "doc": "Only this level: `log`, `info`, `warn` or `error`."
+        },
+        "since?": {
+          "type": "number",
+          "doc": "Only entries after this timestamp, in milliseconds since the epoch."
+        },
+        "sinceId?": {
+          "type": "uint",
+          "doc": "Only entries after this id."
+        },
+        "last?": {
+          "type": "uint",
+          "doc": "Only the last so many."
+        }
+      },
+      "result": {
+        "array": "#ConsoleLogEntry"
+      }
+    },
+    "console.clear": {
+      "area": "Console",
+      "doc": "Forgets the console entries.",
+      "result": "#Cleared"
+    },
+    "network.getRequests": {
+      "area": "Network",
+      "doc": "The requests the page made with `fetch` and `XMLHttpRequest`.",
+      "params": {
+        "filter?": {
+          "type": "string",
+          "doc": "Only addresses containing this text."
+        },
+        "failedOnly?": {
+          "type": "boolean",
+          "doc": "Only requests that failed or answered 400 and above."
+        },
+        "sinceId?": {
+          "type": "uint",
+          "doc": "Only entries after this id."
+        },
+        "last?": {
+          "type": "uint",
+          "doc": "Only the last so many."
+        }
+      },
+      "result": {
+        "array": "#NetworkRequestEntry"
+      }
+    },
+    "network.clear": {
+      "area": "Network",
+      "doc": "Forgets the recorded requests.",
+      "result": "#Cleared"
+    },
+    "route.add": {
+      "area": "Network",
+      "doc": "Answers matching requests in the page, or aborts them.",
+      "params": {
+        "pattern": {
+          "type": "string",
+          "doc": "A glob against the full address: `*` within a segment, `**` across them."
+        },
+        "action?": {
+          "type": {
+            "enum": ["fulfill", "abort"]
+          },
+          "doc": "Defaults to `fulfill`."
+        },
+        "status?": {
+          "type": "integer",
+          "doc": "The response status, 100 to 599. Defaults to 200."
+        },
+        "body?": {
+          "type": "string",
+          "doc": "The response body."
+        },
+        "contentType?": {
+          "type": "string",
+          "doc": "Defaults to `text/plain`."
+        },
+        "method?": {
+          "type": "string",
+          "doc": "Only this HTTP method."
+        },
+        "times?": {
+          "type": "uint",
+          "doc": "Stop matching after this many requests."
+        }
+      },
+      "result": {
+        "object": {
+          "id": "uint",
+          "pattern": "string",
+          "action": {
+            "enum": ["fulfill", "abort"]
+          }
+        }
+      }
+    },
+    "route.list": {
+      "area": "Network",
+      "doc": "The standing rules and the requests they answered.",
+      "result": "#RouteListing"
+    },
+    "route.clear": {
+      "area": "Network",
+      "doc": "Removes every rule.",
+      "result": {
+        "object": {
+          "removed": "uint"
+        }
+      }
+    },
+    "dialog.list": {
+      "area": "Dialogs",
+      "doc": "The `alert`, `confirm` and `prompt` calls the page made, and the policy.",
+      "result": "#DialogListing"
+    },
+    "dialog.handle": {
+      "area": "Dialogs",
+      "doc": "Sets how later dialogs are answered.",
+      "params": {
+        "action": {
+          "type": {
+            "enum": ["accept", "dismiss"]
+          },
+          "doc": "The answer."
+        },
+        "promptText?": {
+          "type": "string",
+          "doc": "What an accepted `prompt` returns."
+        }
+      },
+      "result": "#DialogPolicy"
+    },
+    "dialog.clear": {
+      "area": "Dialogs",
+      "doc": "Forgets the recorded dialogs.",
+      "result": "#Cleared"
+    },
+    "nativeDialog.handle": {
+      "area": "Native dialogs",
+      "doc": "Sets how the dialog plugin's open, save and message dialogs are answered.",
+      "params": {
+        "action": {
+          "type": {
+            "enum": ["accept", "dismiss", "manual"]
+          },
+          "doc": "`manual` leaves the dialogs on screen."
+        },
+        "paths?": {
+          "type": {
+            "array": "string"
+          },
+          "doc": "What an accepted open or save dialog returns."
+        },
+        "button?": {
+          "type": "string",
+          "doc": "The label an accepted message dialog returns."
+        }
+      },
+      "result": "#NativeDialogPolicy"
+    },
+    "nativeDialog.list": {
+      "area": "Native dialogs",
+      "doc": "The native dialogs that were answered, and the policy.",
+      "result": "#NativeDialogListing"
+    },
+    "nativeDialog.clear": {
+      "area": "Native dialogs",
+      "doc": "Forgets the recorded native dialogs.",
+      "result": "#Cleared"
+    },
+    "storage.get": {
+      "area": "Storage",
+      "doc": "Reads one key of web storage.",
+      "params": {
+        "key": {
+          "type": "string",
+          "doc": "The key."
+        },
+        "session?": {
+          "type": "boolean",
+          "doc": "`sessionStorage` instead of `localStorage`."
+        }
+      },
+      "result": {
+        "object": {
+          "found": "boolean",
+          "value?": "string"
+        }
+      }
+    },
+    "storage.set": {
+      "area": "Storage",
+      "doc": "Writes one key of web storage.",
+      "params": {
+        "key": {
+          "type": "string",
+          "doc": "The key."
+        },
+        "value": {
+          "type": "string",
+          "doc": "The value."
+        },
+        "session?": {
+          "type": "boolean",
+          "doc": "`sessionStorage` instead of `localStorage`."
+        }
+      },
+      "result": "#Ok"
+    },
+    "storage.list": {
+      "area": "Storage",
+      "doc": "Every key and value of web storage.",
+      "params": {
+        "session?": {
+          "type": "boolean",
+          "doc": "`sessionStorage` instead of `localStorage`."
+        }
+      },
+      "result": "#StorageListing"
+    },
+    "storage.clear": {
+      "area": "Storage",
+      "doc": "Empties web storage.",
+      "params": {
+        "session?": {
+          "type": "boolean",
+          "doc": "`sessionStorage` instead of `localStorage`."
+        }
+      },
+      "result": "#Cleared"
+    },
+    "cookies.get": {
+      "area": "Cookies",
+      "doc": "The cookies in the webview's store, `HttpOnly` ones included.",
+      "params": {
+        "url?": {
+          "type": "string",
+          "doc": "Only the cookies a request to this address would carry."
+        },
+        "name?": {
+          "type": "string",
+          "doc": "Only cookies of this name."
+        }
+      },
+      "result": {
+        "array": "#Cookie"
+      }
+    },
+    "cookies.set": {
+      "area": "Cookies",
+      "doc": "Stores a cookie and confirms the store accepted it.",
+      "params": {
+        "name": {
+          "type": "string",
+          "doc": "The cookie's name."
+        },
+        "value": {
+          "type": "string",
+          "doc": "Its value."
+        },
+        "url?": {
+          "type": "string",
+          "doc": "Supplies the domain, the path `/` and `secure` for https."
+        },
+        "domain?": {
+          "type": "string",
+          "doc": "Required without `url`."
+        },
+        "path?": {
+          "type": "string",
+          "doc": "Defaults to `/`."
+        },
+        "expires?": {
+          "type": "number",
+          "doc": "Seconds since the Unix epoch. A session cookie without it."
+        },
+        "httpOnly?": {
+          "type": "boolean",
+          "doc": "Hidden from page script."
+        },
+        "secure?": {
+          "type": "boolean",
+          "doc": "Sent over https only."
+        },
+        "sameSite?": {
+          "type": "#CookieSameSite",
+          "doc": "The cross-site policy."
+        }
+      },
+      "result": "#Cookie"
+    },
+    "cookies.clear": {
+      "area": "Cookies",
+      "doc": "Deletes the cookies matching every filter given, or all of them.",
+      "params": {
+        "url?": {
+          "type": "string",
+          "doc": "Only the cookies a request to this address would carry."
+        },
+        "name?": {
+          "type": "string",
+          "doc": "Only cookies of this name."
+        },
+        "domain?": {
+          "type": "string",
+          "doc": "Only cookies of this domain."
+        }
+      },
+      "result": {
+        "object": {
+          "removed": "uint"
+        }
+      }
+    },
+    "clipboard.read": {
+      "area": "Clipboard",
+      "window": "application",
+      "doc": "The system clipboard's text.",
+      "result": {
+        "object": {
+          "text": {
+            "anyOf": ["string", "null"]
+          }
+        }
+      }
+    },
+    "clipboard.write": {
+      "area": "Clipboard",
+      "window": "application",
+      "doc": "Puts text on the system clipboard.",
+      "params": {
+        "text": {
+          "type": "string",
+          "doc": "The text."
+        }
+      },
+      "result": {
+        "object": {
+          "written": "boolean"
+        }
+      }
+    },
+    "event.emit": {
+      "area": "Events",
+      "window": "application",
+      "doc": "Emits a Tauri event as the application's backend would; with `window`, to that window only.",
+      "params": {
+        "event": {
+          "type": "string",
+          "doc": "The event's name."
+        },
+        "payload?": {
+          "type": "json",
+          "doc": "The event's payload. Defaults to `null`."
+        }
+      },
+      "result": {
+        "object": {
+          "emitted": "string"
+        }
+      }
+    },
+    "event.listen": {
+      "area": "Events",
+      "window": "application",
+      "doc": "Starts recording an event the application emits.",
+      "params": {
+        "event": {
+          "type": "string",
+          "doc": "The event's name."
+        }
+      },
+      "result": {
+        "object": {
+          "listening": {
+            "array": "string"
+          }
+        }
+      }
+    },
+    "event.unlisten": {
+      "area": "Events",
+      "window": "application",
+      "doc": "Stops recording an event.",
+      "params": {
+        "event": {
+          "type": "string",
+          "doc": "The event's name."
+        }
+      },
+      "result": {
+        "object": {
+          "listening": {
+            "array": "string"
+          }
+        }
+      }
+    },
+    "event.list": {
+      "area": "Events",
+      "window": "application",
+      "doc": "The recorded events.",
+      "params": {
+        "event?": {
+          "type": "string",
+          "doc": "Only this event."
+        },
+        "sinceId?": {
+          "type": "uint",
+          "doc": "Only events after this id."
+        }
+      },
+      "result": {
+        "object": {
+          "events": {
+            "array": "#RecordedEvent"
+          },
+          "listening": {
+            "array": "string"
+          }
+        }
+      }
+    },
+    "event.clear": {
+      "area": "Events",
+      "window": "application",
+      "doc": "Forgets the recorded events.",
+      "result": "#Cleared"
+    },
+    "downloads.list": {
+      "area": "Downloads",
+      "window": "application",
+      "doc": "The downloads the application reported; with `window`, that webview's only.",
+      "result": {
+        "object": {
+          "downloads": {
+            "array": "#Download"
+          },
+          "directory": {
+            "anyOf": ["string", "null"]
+          },
+          "session": "uint"
+        }
+      }
+    },
+    "downloads.wait": {
+      "area": "Downloads",
+      "window": "application",
+      "doc": "Holds until a download ends and answers it.",
+      "params": {
+        "except?": {
+          "type": {
+            "array": "uint"
+          },
+          "doc": "Ids already given; any other ended download answers. Needs `session`."
+        },
+        "session?": {
+          "type": "uint",
+          "doc": "The run of the application the `except` ids came from."
+        },
+        "sinceId?": {
+          "type": "uint",
+          "doc": "Wait for a download started after this id."
+        },
+        "timeout?": {
+          "type": "uint",
+          "doc": "Milliseconds, at most 600000. Defaults to 10000."
+        }
+      },
+      "result": {
+        "object": {
+          "id": "uint",
+          "timestamp": "number",
+          "window": "string",
+          "url": "string",
+          "path": {
+            "anyOf": ["string", "null"]
+          },
+          "state": {
+            "enum": ["started", "finished", "failed"]
+          },
+          "session": "uint"
+        }
+      }
+    },
+    "downloads.setDirectory": {
+      "area": "Downloads",
+      "window": "application",
+      "doc": "Sends later downloads to a directory, or back to their own destination.",
+      "params": {
+        "path?": {
+          "type": "string",
+          "doc": "An absolute directory; `null` or absent restores the default."
+        }
+      },
+      "result": {
+        "object": {
+          "directory": {
+            "anyOf": ["string", "null"]
+          }
+        }
+      }
+    },
+    "downloads.clear": {
+      "area": "Downloads",
+      "window": "application",
+      "doc": "Forgets the downloads that have ended.",
+      "result": "#Cleared"
+    },
+    "record.start": {
+      "area": "Recording",
+      "window": "application",
+      "doc": "Starts recording the calls made on this connection's endpoint.",
+      "result": {
+        "object": {
+          "status": "string"
+        }
+      }
+    },
+    "record.add": {
+      "area": "Recording",
+      "window": "application",
+      "doc": "Appends an entry to the recording.",
+      "open": true,
+      "params": {
+        "action": {
+          "type": "string",
+          "doc": "The method the entry stands for."
+        },
+        "timestamp": {
+          "type": "uint",
+          "doc": "Milliseconds since the recording started."
+        }
+      },
+      "result": {
+        "object": {
+          "status": "string"
+        }
+      }
+    },
+    "record.stop": {
+      "area": "Recording",
+      "window": "application",
+      "doc": "Ends the recording and answers its entries.",
+      "result": {
+        "object": {
+          "entries": {
+            "array": "#RecorderEntry"
+          },
+          "count": "uint"
+        }
+      }
+    },
+    "record.status": {
+      "area": "Recording",
+      "window": "application",
+      "doc": "Whether a recording is running, and how much it holds.",
+      "result": {
+        "object": {
+          "active": "boolean",
+          "count": "uint",
+          "elapsed_ms": "uint"
+        }
+      }
+    }
+  }
+}

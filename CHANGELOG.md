@@ -1,3 +1,12 @@
+# Unreleased
+
+- **Breaking:** a request with a parameter its method does not declare is rejected with `-32602`, as is a parameter of the wrong type. Such parameters used to be dropped, and the call answered as if they had been honoured. The CLI, the MCP server and the Playwright client refuse the same request before sending it.
+- `protocol/methods.json` describes every method: its parameters, their types, which are required, and its result. The plugin's check, the clients' checks, the Playwright package's call types and the new [method reference](docs/methods.md) all come from it.
+- Playwright: `HasgardRpcClient.call` is typed by method name and takes only the parameters that method declares; `send` sends a request as given.
+- CLI: `screenshot` no longer sends the application the path it saves to.
+- MCP: the `dialog` tool's `action` is an enumeration in its schema.
+- Tests vary every argument of every CLI command and MCP tool and require the request to change with it, and the native end-to-end suites hold every answer to the described result.
+
 # 0.8.5 (2026-12-14)
 
 - **Breaking:** the Wry runtime is the `wry` feature, beside `cef`, and neither is on by default. An application on Wry adds `features = ["wry"]`; one on CEF alone no longer builds `tauri-runtime-wry`, nor the GTK it links on Linux.

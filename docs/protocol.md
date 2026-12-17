@@ -59,28 +59,30 @@ An element target takes one of three forms:
 
 ## Methods
 
-| Area      | Methods                                                                                              |
-| --------- | ---------------------------------------------------------------------------------------------------- |
-| App       | `ping`, `windows.list`, `state`, `url`, `title`, `navigate`, `ipc`, `eval`                           |
-| Read      | `snapshot`, `diff`, `query`, `filter`, `text`, `html`, `value`, `attrs`, `boundingBox`, `forms.dump` |
-| State     | `visible`, `count`, `checked`, `disabled`                                                            |
-| Act       | `click`, `dblclick`, `hover`, `focus`, `blur`, `fill`, `type`, `check`, `select`, `scroll`, `drag`   |
-| Input     | `press`, `wheel`, `setInputFiles`, `drop`                                                            |
-| Wait      | `wait`, `watch`                                                                                      |
-| Window    | `window.state`, `window.resize`, `window.move`, `window.minimize`, `window.maximize`, `window.restore`, `window.close` |
-| Capture   | `screenshot`, `screenshot_native`, `heap.snapshot`, `video.start`, `video.stop`, `video.status`      |
-| Console   | `console.getLogs`, `console.clear`                                                                   |
-| Network   | `network.getRequests`, `network.clear`, `route.add`, `route.list`, `route.clear`                     |
-| Dialogs   | `dialog.list`, `dialog.handle`, `dialog.clear`                                                       |
+<!-- methods:start -->
+| Area | Methods |
+| --- | --- |
+| App | `ping`, `windows.list`, `state`, `url`, `title`, `navigate`, `ipc`, `eval` |
+| Read | `snapshot`, `diff`, `query`, `filter`, `text`, `html`, `value`, `attrs`, `boundingBox`, `forms.dump` |
+| State | `visible`, `count`, `checked`, `disabled` |
+| Act | `click`, `dblclick`, `hover`, `focus`, `blur`, `fill`, `type`, `check`, `select`, `scroll`, `drag` |
+| Input | `press`, `wheel`, `setInputFiles`, `drop` |
+| Wait | `wait`, `watch` |
+| Window | `window.state`, `window.resize`, `window.move`, `window.minimize`, `window.maximize`, `window.restore`, `window.close` |
+| Capture | `screenshot`, `screenshot_native`, `heap.snapshot`, `video.start`, `video.stop`, `video.status` |
+| Console | `console.getLogs`, `console.clear` |
+| Network | `network.getRequests`, `network.clear`, `route.add`, `route.list`, `route.clear` |
+| Dialogs | `dialog.list`, `dialog.handle`, `dialog.clear` |
 | Native dialogs | `nativeDialog.handle`, `nativeDialog.list`, `nativeDialog.clear` |
-| Storage   | `storage.get`, `storage.set`, `storage.list`, `storage.clear`                                        |
-| Cookies   | `cookies.get`, `cookies.set`, `cookies.clear` |
+| Storage | `storage.get`, `storage.set`, `storage.list`, `storage.clear` |
+| Cookies | `cookies.get`, `cookies.set`, `cookies.clear` |
 | Clipboard | `clipboard.read`, `clipboard.write` |
-| Events    | `event.emit`, `event.listen`, `event.unlisten`, `event.list`, `event.clear` |
+| Events | `event.emit`, `event.listen`, `event.unlisten`, `event.list`, `event.clear` |
 | Downloads | `downloads.list`, `downloads.wait`, `downloads.setDirectory`, `downloads.clear` |
-| Recording | `record.start`, `record.add`, `record.stop`, `record.status`                                         |
+| Recording | `record.start`, `record.add`, `record.stop`, `record.status` |
+<!-- methods:end -->
 
-Parameters match the CLI options; `tauri-hasgard <command> --help` documents each. `wait` and `watch` take integer timeouts from 0 through 2,147,483,647 ms.
+The [method reference](methods.md) lists every method's parameters and what it answers. A parameter a method does not declare is rejected with `-32602`, as is one of the wrong type or a missing required one; nothing is dropped. The CLI, the MCP server and the Playwright client make the same check before they send. `wait` and `watch` take integer timeouts from 0 through 2,147,483,647 ms.
 
 `drop` and `setInputFiles` take `files`, each either `{ name, type?, data }` with base64 contents or `{ name?, type?, path }` with an absolute path the application reads itself. Inline data counts toward the request limit; paths do not, and one call reads at most 64 MiB.
 
@@ -256,3 +258,5 @@ before focusing the DOM element, so focus events work on an inactive window.
 ## Maintaining the protocol
 
 `crates/tauri-plugin-hasgard/src/protocol.rs` is the canonical envelope definition and holds `MAX_REQUEST_BYTES`. `protocol/responses.json` holds response vectors exercised by the plugin, the CLI transport used by MCP, and the TypeScript parser. After changing either, run `bun run protocol:sync`; it copies the definition into the CLI crate and the vectors into both Rust crates so published crates build without sibling directories. `bun run protocol:check` rejects stale generated files in CI and before release.
+
+`protocol/methods.json` is the canonical description of the methods: each one's parameters, which are required, their types, and the result. The plugin checks every request against it, and so do the three clients before sending. The same `bun run protocol:sync` writes from it the copy the Rust crates embed, the Playwright package's `protocol-methods.ts` (the types of every call, and the description its check reads), the [method reference](methods.md) and the table above; `bun run protocol:check` fails when any of them is stale. Tests in the CLI and the MCP crate vary every argument of every command and tool and require the request to change with it, and require every parameter of the description to be reachable or listed there with the reason it is not. The native end-to-end suites hold every answer of the running application to the result the description declares.

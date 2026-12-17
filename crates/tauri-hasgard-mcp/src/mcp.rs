@@ -2286,7 +2286,14 @@ fn wheel_schema() -> Arc<JsonObject> {
 fn dialog_schema() -> Arc<JsonObject> {
     object_schema(
         props([
-            ("action", string_prop("One of: accept, dismiss, list, clear.")),
+            (
+                "action",
+                enum_prop(
+                    "accept and dismiss answer the JavaScript dialogs that open from now on; list reads the \
+                     record of them; clear empties it.",
+                    &["accept", "dismiss", "list", "clear"],
+                ),
+            ),
             ("prompt_text", string_prop("Text submitted to a prompt when action is accept.")),
         ]),
         &["action"],
@@ -3468,3 +3475,6 @@ mod route_schema_tests {
         assert_eq!(schema["required"], json!(["action"]));
     }
 }
+
+#[cfg(test)]
+mod conformance;
