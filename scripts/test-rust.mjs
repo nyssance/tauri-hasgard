@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process"
 import { readdirSync, readFileSync } from "node:fs"
-import { delimiter, dirname, join, resolve } from "node:path"
+import { delimiter, dirname, join, resolve, sep } from "node:path"
 
 if (!["darwin", "win32"].includes(process.platform)) throw new Error("Native Rust validation requires macOS or Windows")
 const env = { ...process.env, CEF_PATH: resolve(process.env.CEF_PATH ?? "target/cef-cache") }
@@ -22,6 +22,10 @@ run([
   "tauri-plugin-hasgard",
   "-p",
   "tauri-hasgard-cli",
+  // Built along so the runtime gets the fixture's `surface-embed` feature: the NY CEF bindings
+  // have no stock CEF build to fall back on.
+  "-p",
+  "tauri-hasgard-cef-fixture",
   "--all-features",
   "--locked",
   "--no-run"
@@ -39,9 +43,8 @@ if (process.platform === "darwin") {
   visit(env.CEF_PATH)
   const cefVersion = readFileSync("Cargo.lock", "utf8").match(/name = "cef"\nversion = "[^"+]+\+([^"]+)"/)?.[1]
   if (!cefVersion) throw new Error("Cargo.lock has no CEF distribution version")
-  const matching = frameworks.filter((path) =>
-    JSON.parse(readFileSync(join(dirname(path), "archive.json"), "utf8")).name.startsWith(`cef_binary_${cefVersion}+`)
-  )
+  // cef-dll-sys unpacks each distribution under a directory named after its version.
+  const matching = frameworks.filter((path) => path.startsWith(join(env.CEF_PATH, cefVersion, sep)))
   if (matching.length !== 1)
     throw new Error(`Expected one CEF framework in ${env.CEF_PATH}, found ${matching.length} matching ${cefVersion}`)
   env.DYLD_FRAMEWORK_PATH = dirname(matching[0])
@@ -57,6 +60,10 @@ run([
   "tauri-plugin-hasgard",
   "-p",
   "tauri-hasgard-cli",
+  // Built along so the runtime gets the fixture's `surface-embed` feature: the NY CEF bindings
+  // have no stock CEF build to fall back on.
+  "-p",
+  "tauri-hasgard-cef-fixture",
   "--all-features",
   "--locked"
 ])
