@@ -13,7 +13,8 @@ tauri-build = { version = "3.0.0-alpha.5", features = [] }
 
 [dependencies]
 tauri = { version = "3.0.0-alpha.7", features = ["unstable"] }
-tauri-runtime-cef = { version = "3.0.0-alpha.8", features = ["unstable"] }
+# `surface-embed` exists only in the runtime the workspace patches in; it selects the NY CEF build.
+tauri-runtime-cef = { version = "3.0.0-alpha.8", features = ["unstable", "surface-embed"] }
 tauri-plugin-hasgard = { path = "../../../crates/tauri-plugin-hasgard", features = ["cef"] }
 # Its open, save and message commands are what `nativeDialog.*` answers.
 # Without the default `gtk3`: its file dialogs bind an older GTK than Tauri alpha.7 links.

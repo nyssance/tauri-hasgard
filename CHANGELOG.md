@@ -9,6 +9,7 @@
 - Playwright: a window's `call` checks its parameters against the description like every other call; locator actions and reads had bypassed the check.
 - CLI: `--window` on `windows`, `clipboard` and `event listen`, `unlisten`, `list` and `clear` is refused instead of dropped; they act on the application. The default from `TAURI_HASGARD_WINDOW` is still let pass.
 - Tests vary every argument of every CLI command and MCP tool and require the request to change with it. The native end-to-end suites hold every answer to the described result and fail a run that leaves a method unanswered. The bridge may read no parameter the description lacks, and the Playwright package's public types are compared with the described ones by the compiler.
+- The CEF fixture and its native tests build on [nyssance/tauri-runtime-cef](https://github.com/nyssance/tauri-runtime-cef) 160.0.3 (upstream `tauri-runtime-cef` 3.0.0-alpha.8 with fixes, on NY CEF 160.0.2) through a workspace patch. The plugin's own requirement is unchanged.
 
 # 0.8.5 (2026-12-14)
 

@@ -2,6 +2,8 @@
 
 Opt-in backend for apps built on `tauri-runtime-cef`. The CLI, MCP server and Playwright fixture work unchanged; only the plugin registration differs.
 
+This repository's CEF fixture and native tests run on [nyssance/tauri-runtime-cef](https://github.com/nyssance/tauri-runtime-cef), upstream `tauri-runtime-cef` 3.0.0-alpha.8 with fixes on the NY CEF build, patched in by the workspace `Cargo.toml`. The plugin asks for `tauri-runtime-cef` by its upstream version and uses nothing the fork adds. The two runtime issues below were measured on the upstream crate.
+
 ## Setup
 
 ```toml
