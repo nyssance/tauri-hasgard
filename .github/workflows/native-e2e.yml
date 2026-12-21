@@ -31,8 +31,6 @@ jobs:
         if: runner.os == 'macOS'
         run: command -v ffmpeg || brew install ffmpeg
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
@@ -67,8 +65,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:

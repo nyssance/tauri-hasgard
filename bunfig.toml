@@ -25,9 +25,18 @@ ignorePatterns = [
   "packages/playwright/src/protocol-methods.ts",
 ]
 
+[fmt.sortTailwindcss]
+
 [lint]
 typeAware = true
+typeCheck = true
 ignorePatterns = [
+  "**/build/**",
+  "**/target/**",
+  "**/coverage/**",
+  "Vendor/**",
+  "vendor/**",
+  "**/src-tauri/gen/**",
   "**/dist/**",
   "**/node_modules/**",
   "target/**",
@@ -37,9 +46,9 @@ ignorePatterns = [
   "crates/tauri-plugin-hasgard/js/playwright-worker.mjs",
 ]
 
-[run]
-bun = true
-
 [lint.rules]
 # Lifecycle teardown must fail the test if killing a process or reading its PID fails.
 "no-unsafe-finally" = "off"
+
+[run]
+bun = true

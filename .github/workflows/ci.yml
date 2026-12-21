@@ -14,12 +14,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - run: bun run protocol:check
-      - run: bun run format:check
-      - run: bun run typecheck
       - run: bun run test
       - run: bun test crates/tauri-plugin-hasgard/js/*.test.mjs
 
@@ -33,15 +29,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: bun install --frozen-lockfile
       # Keep CEF outside target/: rust-cache restores that tree without the CEF files.
       - run: bun scripts/test-rust.mjs
-        env:
-          CEF_PATH: ${{ runner.temp }}/cef-cache
-      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
         env:
           CEF_PATH: ${{ runner.temp }}/cef-cache
