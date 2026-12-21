@@ -1904,8 +1904,8 @@
     }
     const load = options?.load
     if (load != null) {
-      if (load === "load") matched = matched && readyState === "complete"
-      else if (load === "domcontentloaded") matched = matched && readyState !== "loading"
+      if (load === "load") matched &&= readyState === "complete"
+      else if (load === "domcontentloaded") matched &&= readyState !== "loading"
       else throw new Error(`wait: 'load' must be "load" or "domcontentloaded"`)
     }
     return { url: href, readyState, matched }

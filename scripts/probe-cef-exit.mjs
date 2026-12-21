@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url"
 import { hasgardEndpointPath, HasgardProcess, HasgardRpcClient } from "../packages/playwright/src/index.ts"
 
 if (process.platform !== "win32") throw new Error("This probe is for Windows")
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const root = resolve(import.meta.dirname, "..")
 const executable = join(root, "target/debug/tauri-hasgard-cef-fixture.exe")
 if (/\s/.test(executable)) throw new Error(`The probe needs a path without spaces: ${executable}`)
 const rounds = Number(process.argv[2] ?? 5)

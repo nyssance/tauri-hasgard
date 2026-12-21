@@ -318,9 +318,12 @@ test("native dialogs are answered at the IPC boundary and everything else passes
   const hasgard = loadBridge(el("body", {}, []), (input) => {
     real.push(String(input))
     return Promise.resolve(
-      new Response(JSON.stringify({ real: true }), {
-        headers: { "Content-Type": "application/json", "Tauri-Response": "ok" }
-      })
+      Response.json(
+        { real: true },
+        {
+          headers: { "Content-Type": "application/json", "Tauri-Response": "ok" }
+        }
+      )
     )
   })
   // What Tauri's own transport does for `invoke(command, args)`.

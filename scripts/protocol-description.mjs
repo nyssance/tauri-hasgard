@@ -266,7 +266,7 @@ function docType(expression) {
   return `{ ${inner.join(", ")} }`
 }
 
-const cell = (text) => text.replaceAll("|", "\\|")
+const cell = (text) => text.replaceAll("|", String.raw`\|`)
 
 function areas(description) {
   const byArea = new Map()

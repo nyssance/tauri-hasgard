@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url"
 // handles Unix sockets and named pipes, process groups and Windows process trees.
 import { hasgardEndpointPath, HasgardProcess, HasgardRpcClient } from "../packages/playwright/src/index.ts"
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..")
+const root = resolve(import.meta.dirname, "..")
 const mac = process.platform === "darwin"
 if (!mac && process.platform !== "win32") throw new Error("The CEF native test runs on macOS and Windows")
 const executable =
@@ -141,7 +141,7 @@ try {
   await rpc("click", { selector: "#recreate" }, "main")
   await until(async () => (await evaluate("guest", "document.title")) === "CEF Guest", "Guest readiness")
   const windows = (await rpc("windows.list")).windows
-  assert.deepEqual(windows.map((w) => w.label).sort(), ["guest", "main", "second"])
+  assert.deepEqual(windows.map((w) => w.label).toSorted(), ["guest", "main", "second"])
   assert.equal(windows.find((w) => w.label === "guest").window_label, "main")
   assert.equal(windows.find((w) => w.label === "guest").native_id, windows.find((w) => w.label === "main").native_id)
   pass("window and child-webview routing")
@@ -418,7 +418,9 @@ try {
   assert.equal(request("xhr=1").method, "GET")
   assert.ok(requests.every(({ id, timestamp, duration_ms }) => id > 0 && timestamp > 1e12 && duration_ms >= 0))
   assert.deepEqual(
-    (await rpc("network.getRequests", { failedOnly: true }, "guest")).map(({ url }) => new URL(url).pathname).sort(),
+    (await rpc("network.getRequests", { failedOnly: true }, "guest"))
+      .map(({ url }) => new URL(url).pathname)
+      .toSorted(),
     ["/missing", "/refused"]
   )
   assert.equal((await rpc("network.getRequests", { filter: "xhr=1" }, "guest")).length, 1)
@@ -477,7 +479,7 @@ try {
   assert.deepEqual(
     routed.intercepted
       .map(({ route_id, action, status, url }) => ({ route_id, action, status, path: new URL(url).pathname }))
-      .sort((a, b) => a.route_id - b.route_id),
+      .toSorted((a, b) => a.route_id - b.route_id),
     [
       { route_id: 1, action: "fulfill", status: 201, path: "/echo" },
       { route_id: 2, action: "abort", status: 0, path: "/blocked" }

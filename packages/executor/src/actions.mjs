@@ -4,7 +4,7 @@ export async function act(page, method, params) {
   if (!Number.isInteger(timeout) || timeout < 1 || timeout > 10000)
     throw Error("Action timeout must be between 1 and 10000 milliseconds")
   let scope = page
-  for (const frame of [].concat(params.frame ?? [])) scope = scope.frameLocator(frame)
+  for (const frame of [params.frame ?? []].flat()) scope = scope.frameLocator(frame)
   let locator
   let pointHandle
   let position = params.position
@@ -39,8 +39,8 @@ export async function act(page, method, params) {
         // Playwright positions are relative to the padding box; coordinates in
         // Hasgard's protocol are CSS pixels in the selected frame's viewport.
         return {
-          x: x - rect.left - parseFloat(style.borderLeftWidth),
-          y: y - rect.top - parseFloat(style.borderTopWidth)
+          x: x - rect.left - Number.parseFloat(style.borderLeftWidth),
+          y: y - rect.top - Number.parseFloat(style.borderTopWidth)
         }
       }, params)
     switch (method) {

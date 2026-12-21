@@ -63,7 +63,7 @@
         }
         result = _nativeDialogPolicy.button
       } else {
-        result = accepted ? offered[0] : offered[offered.length - 1]
+        result = accepted ? offered[0] : offered.at(-1)
       }
     } else {
       if (options.title != null) entry.title = String(options.title)
@@ -109,7 +109,7 @@
     try {
       if (typeof init?.body !== "string") throw new Error("native dialog: the command's arguments are not JSON")
       const result = answerNativeDialog(kind, JSON.parse(init.body))
-      return new Response(JSON.stringify(result), {
+      return Response.json(result, {
         status: 200,
         headers: { "Content-Type": "application/json", "Tauri-Response": "ok" }
       })

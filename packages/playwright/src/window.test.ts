@@ -664,7 +664,7 @@ test("two waitForEvent calls at once are answered with different events", async 
 
   const both = await Promise.all([application.waitForEvent("saved"), application.waitForEvent("saved")])
 
-  expect(both.map((event) => event.payload).sort()).toEqual(["first", "second"])
+  expect(both.map((event) => event.payload).toSorted()).toEqual(["first", "second"])
 })
 
 test("clipboard methods read and write the system clipboard's text", async () => {
