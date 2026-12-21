@@ -12,29 +12,26 @@
     }
   },
   "files": [
-    "dist",
+    "dist/*.js",
+    "dist/*.d.ts",
     "README.md",
     "LICENSE",
     "NOTICE.md"
   ],
   "scripts": {
-    "build": "bun run clean && bun build src/index.ts src/process-supervisor.js --target node --format esm --outdir dist --packages external && bun node_modules/typescript/bin/tsc -p tsconfig.build.json --noEmit false --emitDeclarationOnly --declaration true",
-    "dev": "bun run --parallel dev:js dev:types",
-    "test": "bun --bun vitest run",
-    "test:watch": "bun --bun vitest",
+    "build": "bun run clean && bun build src/index.ts src/process-supervisor.js --target node --format esm --outdir dist --packages external --dts",
+    "dev": "bun build src/index.ts src/process-supervisor.js --target node --format esm --outdir dist --packages external --dts --watch",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
     "typecheck": "bun check --no-script",
-    "clean": "rm -rf dist",
-    "dev:js": "bun build src/index.ts src/process-supervisor.js --target node --format esm --outdir dist --packages external --watch",
-    "dev:types": "tsc -p tsconfig.build.json --noEmit false --emitDeclarationOnly --declaration true --watch"
+    "clean": "rm -rf dist"
   },
   "peerDependencies": {
     "@playwright/test": ">=1.61.1 <2"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
-    "@types/node": "^26.6.12",
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "bun-types": "^1.5.0"
   },
   "keywords": [
     "tauri",

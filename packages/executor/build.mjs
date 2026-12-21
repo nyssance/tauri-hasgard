@@ -13,30 +13,9 @@ const root = fileURLToPath(new URL("../../", import.meta.url))
 const suffix = process.platform === "win32" ? ".exe" : ""
 const output = resolve(root, `target/hasgard-playwright${suffix}`)
 mkdirSync(resolve(root, "target"), { recursive: true })
-const bundled = Bun.spawn(
-  [
-    process.execPath,
-    "build",
-    fileURLToPath(new URL("src/host-worker.mjs", import.meta.url)),
-    "--target",
-    "bun",
-    "--minify",
-    "--outfile",
-    resolve(root, "crates/tauri-plugin-hasgard/js/playwright-worker.mjs")
-  ],
-  { stdout: "inherit", stderr: "inherit" }
-)
-if ((await bundled.exited) !== 0) throw Error("Executor module build failed")
-const child = Bun.spawn(
-  [
-    process.execPath,
-    "build",
-    fileURLToPath(new URL("src/worker.mjs", import.meta.url)),
-    "--compile",
-    "--outfile",
-    output
-  ],
-  { stdout: "inherit", stderr: "inherit" }
-)
-if ((await child.exited) !== 0) throw Error("Executor build failed")
+const source = (path) => fileURLToPath(new URL(path, import.meta.url))
+// Bun.build throws when a build fails.
+const { outputs } = await Bun.build({ entrypoints: [source("src/host-worker.mjs")], target: "bun", minify: true })
+await Bun.write(resolve(root, "crates/tauri-plugin-hasgard/js/playwright-worker.mjs"), outputs[0])
+await Bun.build({ entrypoints: [source("src/worker.mjs")], compile: { outfile: output } })
 copyFileSync(output, resolve(root, `target/hasgard-playwright-${target}${suffix}`))
