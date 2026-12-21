@@ -1,4 +1,4 @@
-# Unreleased
+# 0.8.6 (2026-12-21)
 
 - **Breaking:** a request with a parameter its method does not declare is rejected with `-32602`, as is a parameter of the wrong type. Such parameters used to be dropped, and the call answered as if they had been honoured. The CLI, the MCP server and the Playwright client refuse the same request before sending it.
 - `protocol/methods.json` describes every method: its parameters, their types, which are required, and its result. The plugin's check, the clients' checks, the Playwright package's call types and the new [method reference](docs/methods.md) all come from it.

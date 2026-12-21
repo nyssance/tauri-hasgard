@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.6 — 2026-12-21
+
+Needs plugin 0.8.6, which rejects a parameter its method does not declare.
+
+- **Breaking:** `HasgardRpcClient.call` is typed by method name and takes only the parameters that method declares; a call with an undeclared parameter, or one of the wrong type, is refused before it is sent. `send` sends a request as given.
+- A window's `call` checks its parameters like every other call; locator actions and reads had bypassed the check.
+- The package's call types come from `protocol/methods.json`, the description the plugin checks requests against.
+
 ## 0.8.5 — 2026-12-14
 
 No change to the client; released with plugin 0.8.5.
