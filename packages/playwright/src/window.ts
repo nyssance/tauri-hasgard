@@ -1201,7 +1201,7 @@ export class HasgardWindow {
    */
   async call<T>(method: string, params?: Record<string, JsonValue>): Promise<T> {
     // The description is read by name at run time; a name it does not have passes to the application.
-    return (await this.rpc.call(method as MethodName, withWindow(this.label, params) as never)) as T
+    return (await this.rpc.call(method as MethodName, withWindow(this.label, params))) as T
   }
 
   async runExclusive<T>(operation: () => Promise<T>): Promise<T> {

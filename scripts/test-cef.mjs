@@ -8,7 +8,6 @@ import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
 import { setTimeout as sleep } from "node:timers/promises"
-import { fileURLToPath } from "node:url"
 
 // Launch, endpoint and transport come from the Playwright package, which already
 // handles Unix sockets and named pipes, process groups and Windows process trees.

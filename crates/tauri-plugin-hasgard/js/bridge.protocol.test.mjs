@@ -11,7 +11,7 @@ const description = JSON.parse(readFileSync(new URL("../src/protocol-methods.jso
 const lines = source.split("\n")
 const functions = new Map()
 for (let start = 0; start < lines.length; start++) {
-  const declared = lines[start].match(/^  (?:async )?function (\w+)\(([^)]*)\)/)
+  const declared = lines[start].match(/^ {2}(?:async )?function (\w+)\(([^)]*)\)/)
   if (!declared) continue
   const end = lines.indexOf("  }", start + 1)
   const params = declared[2].split(",").map((param) => param.split("=")[0].trim())
