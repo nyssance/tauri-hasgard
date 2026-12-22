@@ -1,5 +1,6 @@
 // Native CEF E2E, run with Bun on macOS and Windows.
-// Build examples/cef-fixture-app first: `tauri build --debug --bundles app` on macOS, `--no-bundle` on Windows.
+// Build examples/cef-fixture-app first: `tauri build --debug --bundles app` on macOS, `--no-bundle -- --lib` on Windows,
+// where `--lib` makes Cargo emit the application DLL as well.
 // On Windows the build is then laid out the way a sandboxed application ships: CEF's bootstrap
 // executable under the application's name, beside the application as a DLL and CEF itself.
 // Local runs use the secondary display; CI may explicitly select 0.
@@ -63,8 +64,7 @@ if (!mac) {
     rmSync(staged, { recursive: true, force: true })
     cpSync(found[0], staged, { recursive: true })
     copyFileSync(join(found[0], "bootstrap.exe"), executable)
-    // `tauri build` asks Cargo for the executable, so the library it links stays in `deps`.
-    copyFileSync(join(root, "target/debug/deps/hasgard_cef_fixture_lib.dll"), join(staged, `${application}.dll`))
+    copyFileSync(join(root, "target/debug/hasgard_cef_fixture_lib.dll"), join(staged, `${application}.dll`))
   }
 }
 const app = new HasgardProcess()

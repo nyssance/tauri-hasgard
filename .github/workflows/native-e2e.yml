@@ -56,8 +56,9 @@ jobs:
         include:
           - runner: macos-26
             build: --bundles app
+          # `--lib` makes Cargo emit the application DLL the bootstrap executable loads.
           - runner: windows-2025
-            build: --no-bundle
+            build: --no-bundle -- --lib
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     env:
