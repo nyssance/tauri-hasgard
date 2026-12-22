@@ -65,6 +65,8 @@ if (!mac) {
     cpSync(found[0], staged, { recursive: true })
     copyFileSync(join(found[0], "bootstrap.exe"), executable)
     copyFileSync(join(root, "target/debug/hasgard_cef_fixture_lib.dll"), join(staged, `${application}.dll`))
+    // The plugin starts its Playwright executor from beside the executable, where the bundle puts it.
+    copyFileSync(join(root, "target/debug/hasgard-playwright.exe"), join(staged, "hasgard-playwright.exe"))
   }
 }
 const app = new HasgardProcess()
