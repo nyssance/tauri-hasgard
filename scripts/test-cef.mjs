@@ -63,7 +63,8 @@ if (!mac) {
     rmSync(staged, { recursive: true, force: true })
     cpSync(found[0], staged, { recursive: true })
     copyFileSync(join(found[0], "bootstrap.exe"), executable)
-    copyFileSync(join(root, "target/debug/hasgard_cef_fixture_lib.dll"), join(staged, `${application}.dll`))
+    // `tauri build` asks Cargo for the executable, so the library it links stays in `deps`.
+    copyFileSync(join(root, "target/debug/deps/hasgard_cef_fixture_lib.dll"), join(staged, `${application}.dll`))
   }
 }
 const app = new HasgardProcess()
