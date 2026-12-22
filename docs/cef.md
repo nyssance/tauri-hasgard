@@ -4,6 +4,8 @@ Opt-in backend for apps built on `tauri-runtime-cef`. The CLI, MCP server and Pl
 
 This repository's CEF fixture and native tests run on [nyssance/tauri-runtime-cef](https://github.com/nyssance/tauri-runtime-cef), upstream `tauri-runtime-cef` 3.0.0-alpha.8 with fixes on the NY CEF build, patched in by the workspace `Cargo.toml`. The plugin asks for `tauri-runtime-cef` by its upstream version and uses nothing the fork adds. The two runtime issues below were measured on the upstream crate.
 
+On Windows the tests run the fixture sandboxed. Chromium's Windows sandbox needs a broker that only CEF's `bootstrap.exe` can create, so the fixture is built as a DLL as well, exports its entry function with `tauri_runtime_cef::windows_bootstrap_entry!`, and `scripts/test-cef.mjs` lays it out as it would ship: `bootstrap.exe` under the application's name, beside the DLL of the same name and CEF. The fixture asks for `SandboxPolicy::Required`, and the test fails if any child process carries `--no-sandbox`. The plugin needs nothing for this: it runs in the browser process, which the sandbox does not restrict.
+
 ## Setup
 
 ```toml

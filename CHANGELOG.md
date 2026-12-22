@@ -1,3 +1,8 @@
+# Unreleased
+
+- The CEF fixture and its native tests build on [nyssance/tauri-runtime-cef](https://github.com/nyssance/tauri-runtime-cef) (upstream `tauri-runtime-cef` 3.0.0-alpha.8 with fixes, on NY CEF 160.0.2) through a workspace patch. The plugin's own requirement is unchanged.
+- On Windows the CEF native tests run the fixture the way a sandboxed application ships: as a DLL loaded by CEF's bootstrap executable, under `SandboxPolicy::Required`. They fail if any Chromium child process was started without the sandbox.
+
 # 0.8.6 (2026-12-21)
 
 - **Breaking:** a request with a parameter its method does not declare is rejected with `-32602`, as is a parameter of the wrong type. Such parameters used to be dropped, and the call answered as if they had been honoured. The CLI, the MCP server and the Playwright client refuse the same request before sending it.
@@ -10,7 +15,6 @@
 - CLI: `--window` on `windows`, `clipboard` and `event listen`, `unlisten`, `list` and `clear` is refused instead of dropped; they act on the application. The default from `TAURI_HASGARD_WINDOW` is still let pass.
 - Tests vary every argument of every CLI command and MCP tool and require the request to change with it. The native end-to-end suites hold every answer to the described result and fail a run that leaves a method unanswered. The bridge may read no parameter the description lacks, and the Playwright package's public types are compared with the described ones by the compiler.
 - The Playwright executor is built with Bun 1.5, through `Bun.build`.
-- The CEF fixture and its native tests build on [nyssance/tauri-runtime-cef](https://github.com/nyssance/tauri-runtime-cef) 160.0.3 (upstream `tauri-runtime-cef` 3.0.0-alpha.8 with fixes, on NY CEF 160.0.2) through a workspace patch. The plugin's own requirement is unchanged.
 
 # 0.8.5 (2026-12-14)
 

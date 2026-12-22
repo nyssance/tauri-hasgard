@@ -4,6 +4,12 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 
+# A library as well as an executable: on Windows CEF's bootstrap executable loads the
+# application as a DLL, which is the only way Chromium gets a sandbox broker there.
+[lib]
+name = "hasgard_cef_fixture_lib"
+crate-type = ["cdylib", "rlib"]
+
 # Not the workspace's pedantic set: Tauri commands must take their arguments by value.
 [lints.clippy]
 unwrap_used = "deny"

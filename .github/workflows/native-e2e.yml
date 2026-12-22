@@ -84,6 +84,7 @@ jobs:
         env:
           CEF_PATH: ${{ runner.temp }}/cef-cache
         run: bun ../fixture-app/node_modules/@tauri-apps/cli/tauri.js build --debug ${{ matrix.build }}
+      # On Windows this first lays the build out behind CEF's bootstrap executable, sandboxed.
       - name: Run CEF native fixture
         env:
           CEF_PATH: ${{ runner.temp }}/cef-cache
