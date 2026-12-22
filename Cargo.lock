@@ -578,9 +578,8 @@ dependencies = [
 
 [[package]]
 name = "cef"
-version = "156.6.1+156.0.30"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7b278eb577363afd583ce2011095a78a37b118d757c6c02973e83a1b7a2b573f"
+version = "160.0.2+160.0.2"
+source = "git+https://github.com/nyssance/cef-rs?tag=v160.0.2#553adc5cdca23aac445a4948fb78a589fac28197"
 dependencies = [
  "anyhow",
  "cargo_metadata",
@@ -593,14 +592,13 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.21",
- "windows-sys 0.61.2",
+ "windows-sys 0.101.0",
 ]
 
 [[package]]
 name = "cef-dll-sys"
-version = "156.6.1+156.0.30"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "adb5bd4abb68f006134cdc46a429a8aaa78cf8c4736907a8c201cf1e6508edc6"
+version = "160.0.2+160.0.2"
+source = "git+https://github.com/nyssance/cef-rs?tag=v160.0.2#553adc5cdca23aac445a4948fb78a589fac28197"
 dependencies = [
  "anyhow",
  "cc",
@@ -1050,15 +1048,6 @@ checksum = "2ea539174bb236e0e7dc9c12b19b88eae3cb574dedbd0252a2d43ea7e6de13e2"
 
 [[package]]
 name = "dirs"
-version = "6.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c3e8aa94d75141228480295a7d0e7feb620b1a5ad9f12bc40be62411e38cce4e"
-dependencies = [
- "dirs-sys",
-]
-
-[[package]]
-name = "dirs"
 version = "7.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8d57d423b3c82e89b9a24ca3091fee61f456a26edbd28d26c65906f4bc1dcd8f"
@@ -1165,9 +1154,8 @@ checksum = "75b325c5dbd37f80359721ad39aca5a29fb04c89279657cffdda8736d0c0b9d2"
 
 [[package]]
 name = "download-cef"
-version = "3.0.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "734444ee6a26f89cc9f883e9de0ced6b2afef7d4c561d7c949aeb13119f8f98d"
+version = "3.0.0"
+source = "git+https://github.com/nyssance/cef-rs?tag=v160.0.2#553adc5cdca23aac445a4948fb78a589fac28197"
 dependencies = [
  "bzip2",
  "clap",
@@ -4612,7 +4600,7 @@ dependencies = [
  "anyhow",
  "bytes",
  "cookie",
- "dirs 7.0.0",
+ "dirs",
  "dunce",
  "embed_plist",
  "getrandom 0.3.4",
@@ -4659,7 +4647,7 @@ checksum = "c829d52addd969fe92e2d76eb80c730c37b5688a7051351419ed1a754be08bf3"
 dependencies = [
  "anyhow",
  "cargo_toml",
- "dirs 7.0.0",
+ "dirs",
  "glob",
  "json-patch",
  "semver",
@@ -4908,15 +4896,14 @@ dependencies = [
 
 [[package]]
 name = "tauri-runtime-cef"
-version = "3.0.0-alpha.8"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3aaac5fa0bccbf7394e7380706079a83d0f145cf2d5047cdde90c52ccda531c8"
+version = "3.0.0-alpha.8+ny.160.0.4"
+source = "git+https://github.com/nyssance/tauri-runtime-cef?rev=f140e46d4bf71965e09b829dd1ee6be377e36fdd#f140e46d4bf71965e09b829dd1ee6be377e36fdd"
 dependencies = [
  "base64 0.22.1",
  "cef",
  "cef-dll-sys",
  "dioxus-debug-cell",
- "dirs 6.0.0",
+ "dirs",
  "dlopen2",
  "gtk4",
  "http",
@@ -4939,6 +4926,7 @@ dependencies = [
  "tauri-utils",
  "url",
  "windows 0.62.2",
+ "windows-core 0.62.2",
  "winit",
  "winit-gtk4",
  "x11-dl",
@@ -6634,7 +6622,7 @@ dependencies = [
  "block2",
  "cookie",
  "crossbeam-channel",
- "dirs 7.0.0",
+ "dirs",
  "dom_query",
  "dpi",
  "dunce",

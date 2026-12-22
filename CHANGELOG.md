@@ -1,3 +1,8 @@
+# Unreleased
+
+- The CEF fixture and its native tests build on [nyssance/tauri-runtime-cef](https://github.com/nyssance/tauri-runtime-cef) (upstream `tauri-runtime-cef` 3.0.0-alpha.8 with fixes, on NY CEF 160.0.2) through a workspace patch. The plugin's own requirement is unchanged.
+- On Windows the CEF native tests run the fixture the way a sandboxed application ships: as a DLL loaded by CEF's bootstrap executable, under `SandboxPolicy::Required`. They fail if any Chromium child process was started without the sandbox.
+
 # 0.8.6 (2026-12-21)
 
 - **Breaking:** a request with a parameter its method does not declare is rejected with `-32602`, as is a parameter of the wrong type. Such parameters used to be dropped, and the call answered as if they had been honoured. The CLI, the MCP server and the Playwright client refuse the same request before sending it.

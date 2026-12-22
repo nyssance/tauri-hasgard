@@ -1,9 +1,22 @@
 // Native CEF E2E, run with Bun on macOS and Windows.
-// Build examples/cef-fixture-app first: `tauri build --debug --bundles app` on macOS, `--no-bundle` on Windows.
+// Build examples/cef-fixture-app first: `tauri build --debug --bundles app` on macOS, `--no-bundle -- --lib` on Windows,
+// where `--lib` makes Cargo emit the application DLL as well.
+// On Windows the build is then laid out the way a sandboxed application ships: CEF's bootstrap
+// executable under the application's name, beside the application as a DLL and CEF itself.
 // Local runs use the secondary display; CI may explicitly select 0.
 import assert from "node:assert/strict"
 import { execFileSync } from "node:child_process"
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs"
 import { createServer } from "node:http"
 import { tmpdir } from "node:os"
 import { dirname, join, resolve } from "node:path"
@@ -16,33 +29,45 @@ import { hasgardEndpointPath, HasgardProcess, HasgardRpcClient } from "../packag
 const root = resolve(import.meta.dirname, "..")
 const mac = process.platform === "darwin"
 if (!mac && process.platform !== "win32") throw new Error("The CEF native test runs on macOS and Windows")
+const given = process.argv[2]
+const application = "tauri-hasgard-cef-fixture"
+// Windows: where the sandboxed layout is assembled, unless an executable was given.
+const staged = join(root, "target/debug/cef-sandboxed")
 const executable =
-  process.argv[2] ??
+  given ??
   (mac
-    ? join(root, "target/debug/bundle/macos/Hasgard CEF Fixture.app/Contents/MacOS/tauri-hasgard-cef-fixture")
-    : join(root, "target/debug/tauri-hasgard-cef-fixture.exe"))
+    ? join(root, `target/debug/bundle/macos/Hasgard CEF Fixture.app/Contents/MacOS/${application}`)
+    : join(staged, `${application}.exe`))
 const artifacts = resolve(process.env.HASGARD_CEF_OUTPUT ?? join(root, "test-results/cef"))
 mkdirSync(artifacts, { recursive: true })
 rmSync(join(artifacts, "report.json"), { force: true })
 const temp = mkdtempSync(join(tmpdir(), "hg-cef-"))
 const socketPath = hasgardEndpointPath(`hg-cef-${process.pid}`)
-// An unbundled Windows build has no CEF beside it: `libcef.dll` and the resources it loads
-// from its own directory stay in the CEF download. Put that directory on the search path.
+// Chromium's Windows sandbox needs a broker only CEF's bootstrap executable can create, so
+// the application is a DLL that executable loads. It finds the DLL, and CEF, beside itself
+// and by its own name. Without the bootstrap executable the runtime has no broker to give
+// CEF, and `HASGARD_CEF_SANDBOX=required` makes the fixture refuse to start that way.
 const launchEnv = {}
 if (!mac) {
-  const cefRoot = resolve(process.env.CEF_PATH ?? join(root, "target/cef-cache"))
-  const found = []
-  const visit = (directory, depth) => {
-    for (const entry of readdirSync(directory, { withFileTypes: true })) {
-      if (entry.isFile() && entry.name === "libcef.dll") found.push(directory)
-      else if (entry.isDirectory() && depth < 3) visit(join(directory, entry.name), depth + 1)
+  launchEnv.HASGARD_CEF_SANDBOX = "required"
+  if (!given) {
+    const cefRoot = resolve(process.env.CEF_PATH ?? join(root, "target/cef-cache"))
+    const found = []
+    const visit = (directory, depth) => {
+      for (const entry of readdirSync(directory, { withFileTypes: true })) {
+        if (entry.isFile() && entry.name === "libcef.dll") found.push(directory)
+        else if (entry.isDirectory() && depth < 3) visit(join(directory, entry.name), depth + 1)
+      }
     }
+    visit(cefRoot, 0)
+    if (found.length !== 1) throw new Error(`Expected one libcef.dll under ${cefRoot}, found ${found.length}`)
+    rmSync(staged, { recursive: true, force: true })
+    cpSync(found[0], staged, { recursive: true })
+    copyFileSync(join(found[0], "bootstrap.exe"), executable)
+    copyFileSync(join(root, "target/debug/hasgard_cef_fixture_lib.dll"), join(staged, `${application}.dll`))
+    // The plugin starts its Playwright executor from beside the executable, where the bundle puts it.
+    copyFileSync(join(root, "target/debug/hasgard-playwright.exe"), join(staged, "hasgard-playwright.exe"))
   }
-  visit(cefRoot, 0)
-  if (found.length !== 1) throw new Error(`Expected one libcef.dll under ${cefRoot}, found ${found.length}`)
-  const pathKey = Object.keys(process.env).find((key) => key.toUpperCase() === "PATH")
-  if (!pathKey) throw new Error("The environment has no PATH")
-  launchEnv[pathKey] = `${found[0]};${process.env[pathKey]}`
 }
 const app = new HasgardProcess()
 // The client holds every answer to the protocol's description and collects what does not match.
@@ -144,6 +169,29 @@ try {
   assert.equal(windows.find((w) => w.label === "guest").window_label, "main")
   assert.equal(windows.find((w) => w.label === "guest").native_id, windows.find((w) => w.label === "main").native_id)
   pass("window and child-webview routing")
+  if (!mac) {
+    // Three webviews are up, so their renderer processes exist. Chromium tells a child
+    // process it is unsandboxed on its command line.
+    const commandLines = execFileSync(
+      "powershell",
+      [
+        "-NoProfile",
+        "-Command",
+        `Get-CimInstance Win32_Process -Filter "Name='${application}.exe'" | ForEach-Object { $_.CommandLine }`
+      ],
+      { encoding: "utf8" }
+    )
+      .split(/\r?\n/)
+      .filter((line) => line.includes("--type="))
+    const renderers = commandLines.filter((line) => line.includes("--type=renderer"))
+    assert.ok(renderers.length > 0, `No renderer process found: ${JSON.stringify(commandLines)}`)
+    assert.deepEqual(
+      commandLines.filter((line) => line.includes("--no-sandbox")),
+      [],
+      "Every Chromium child process must be sandboxed"
+    )
+    pass(`Windows: ${renderers.length} renderer processes run in Chromium's sandbox, under SandboxPolicy::Required`)
+  }
   assert.equal(await evaluate("guest", "typeof window.__TAURI_INTERNALS__"), "undefined")
   assert.equal(await evaluate("guest", "document.body.scrollHeight > 1500"), true)
   assert.equal(await evaluate("second", "document.body.scrollHeight < 1500"), true)
