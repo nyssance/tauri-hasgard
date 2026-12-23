@@ -35,6 +35,6 @@ panic = "abort"
 # `tauri-runtime-cef` with their fixes, on the NY CEF bindings. This only changes what this
 # workspace builds; the plugin still asks for `tauri-runtime-cef` by its upstream version.
 [patch.crates-io]
-tauri-runtime-cef = { git = "https://github.com/nyssance/tauri-runtime-cef", rev = "15e0b2d1eba5468d820cc5e34ffde070a77a8f20" }
+tauri-runtime-cef = { git = "https://github.com/nyssance/tauri-runtime-cef", tag = "runtime-v160.1.1" }
 cef = { git = "https://github.com/nyssance/cef-rs", tag = "v160.1.1" }
 cef-dll-sys = { git = "https://github.com/nyssance/cef-rs", tag = "v160.1.1" }

@@ -4897,7 +4897,7 @@ dependencies = [
 [[package]]
 name = "tauri-runtime-cef"
 version = "3.0.0-alpha.8+ny.160.1.1"
-source = "git+https://github.com/nyssance/tauri-runtime-cef?rev=15e0b2d1eba5468d820cc5e34ffde070a77a8f20#15e0b2d1eba5468d820cc5e34ffde070a77a8f20"
+source = "git+https://github.com/nyssance/tauri-runtime-cef?tag=runtime-v160.1.1#15e0b2d1eba5468d820cc5e34ffde070a77a8f20"
 dependencies = [
  "base64 0.22.1",
  "cef",
